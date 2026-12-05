@@ -79,6 +79,53 @@ describe('lexer/lexer.ts', async () => {
     assert.deepStrictEqual(crlf.error.range, { offset: 6, length: 2, line: 1, column: 7, filePath: undefined })
   })
 
+  it('should fail to lex unicode whitespace characters', () => {
+    const emSpace = '\u2003'
+    const result = lex(emSpace)
+    assert.strictEqual(result.complete, false)
+    assert.strictEqual(result.error.name, 'LexError')
+    assert.strictEqual(result.error.message, `Unexpected input "${emSpace}"`)
+    assert.deepStrictEqual(result.error.range, { offset: 0, length: 1, line: 1, column: 1, filePath: undefined })
+  })
+
+  it('should fail to lex unicode dot characters', () => {
+    const oneDotLeader = '\u2024'
+    const result = lex(`1${oneDotLeader}2`)
+    assert.strictEqual(result.complete, false)
+    assert.strictEqual(result.error.name, 'LexError')
+    assert.strictEqual(result.error.message, `Unexpected input "${oneDotLeader}2"`)
+    assert.deepStrictEqual(result.error.range, { offset: 1, length: 1, line: 1, column: 2, filePath: undefined })
+  })
+
+  it('should fail to lex unicode quote characters', () => {
+    const leftDoubleQuote = '\u201C'
+    const result = lex(`${leftDoubleQuote}hello${leftDoubleQuote}`)
+    assert.strictEqual(result.complete, false)
+    assert.strictEqual(result.error.name, 'LexError')
+    assert.strictEqual(result.error.message, `Unexpected input "${leftDoubleQuote}hello${leftDoubleQuote}"`)
+    assert.deepStrictEqual(result.error.range, { offset: 0, length: 1, line: 1, column: 1, filePath: undefined })
+  })
+
+  it('should fail to lex unicode characters in identifiers', () => {
+    for (const char of ['é', 'λ', '漢', '\u0301']) {
+      const result = lex(`foo${char}bar`)
+      assert.strictEqual(result.complete, false)
+      assert.strictEqual(result.error.name, 'LexError')
+      assert.strictEqual(result.error.message, `Unexpected input "${char}bar"`)
+      assert.deepStrictEqual(result.error.range, { offset: 3, length: 1, line: 1, column: 4, filePath: undefined })
+    }
+  })
+
+  it('should report the full length of astral unicode characters', () => {
+    const emoji = '😀'
+    assert.strictEqual(emoji.length, 2) // UTF-16 surrogate pair
+    const result = lex(`foo${emoji}bar`)
+    assert.strictEqual(result.complete, false)
+    assert.strictEqual(result.error.name, 'LexError')
+    assert.strictEqual(result.error.message, `Unexpected input "${emoji}bar"`)
+    assert.deepStrictEqual(result.error.range, { offset: 3, length: 2, line: 1, column: 4, filePath: undefined })
+  })
+
   it('should annotate tokens with the source file path', () => {
     const result = lex('foo = 42', 'track.cadence')
     assert.strictEqual(result.complete, true)
