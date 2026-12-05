@@ -115,7 +115,7 @@ export function lex (input: string, filePath?: string): LexResult {
       complete: false,
       error: new LexError(`Unexpected input "${context}"`, {
         offset: lexerResult.offset,
-        length: 1,
+        length: getUtf16CodePointLength(input, lexerResult.offset),
         filePath,
         ...getLineAndColumn(lexerResult.offset)
       })
@@ -140,4 +140,9 @@ function createToken (input: LeacToken, filePath?: string): Token {
       filePath
     }
   }
+}
+
+function getUtf16CodePointLength (input: string, offset: number): number {
+  const codePoint = input.codePointAt(offset)
+  return codePoint != null && codePoint > 0xFFFF ? 2 : 1
 }
