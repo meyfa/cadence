@@ -30,7 +30,7 @@ jobs:
           cache-from: type=gha,scope=cadence-${{ runner.arch }}
           cache-to: type=gha,scope=cadence-${{ runner.arch }},mode=max
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24.22.3
       - run: docker run --detach --name cadence-ci --publish 127.0.0.1:8080:80 cadence:ci
@@ -46,7 +46,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24.22.3
           cache: npm
@@ -59,7 +59,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24.22.3
           cache: npm
@@ -72,7 +72,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24.22.3
           cache: npm
