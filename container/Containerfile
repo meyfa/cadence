@@ -16,7 +16,7 @@ RUN npm run build
 
 
 # deploy
-FROM nginx:stable-alpine AS deploy
+FROM nginx:1.31.11-alpine AS deploy
 WORKDIR /usr/share/nginx/html
 
 COPY container/nginx-server.conf /etc/nginx/conf.d/default.conf
