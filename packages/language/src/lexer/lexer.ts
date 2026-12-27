@@ -135,8 +135,8 @@ function createToken (input: LeacToken, filePath?: string): Token {
     range: {
       offset: input.offset,
       length: input.len,
-      column: input.column,
       line: input.line,
+      column: input.column,
       filePath
     }
   }
