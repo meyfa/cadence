@@ -10,7 +10,7 @@ import { CurveFacet } from './domain/curve.ts'
 import { ParameterFacet } from './domain/parameter.ts'
 import { makeFacetType } from './factory.ts'
 import type { Schema } from './schema.ts'
-import type { Facet, FacetType, FacetValue, Type, Value } from './types.ts'
+import type { Facet, FacetValue, Type, Value } from './types.ts'
 
 export const Functions = {
   of: <const S extends Schema, const R extends Type, const Context> (
@@ -24,7 +24,7 @@ export const Functions = {
 
 export const Modules = {
   of: (value: Module): Value => {
-    const exportTypes: Record<string, FacetType> = Object.create(null)
+    const exportTypes: Record<string, Type> = Object.create(null)
     const exportValues: Record<string, Value> = Object.create(null)
 
     for (const [name, exportValue] of value.exports) {

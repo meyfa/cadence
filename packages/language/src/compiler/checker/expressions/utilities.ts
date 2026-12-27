@@ -1,6 +1,6 @@
 import type { SourceRange } from '@meyfa/cadence-ast'
 import { computeTypeUnion, getPossibleTypeAtoms } from '../../../type-system/transforms.ts'
-import type { FacetType, Type } from '../../../type-system/types.ts'
+import type { AtomicType, Type } from '../../../type-system/types.ts'
 import { CompileError } from '../../error.ts'
 import { mergeCapabilities, noCapabilities } from '../capabilities.ts'
 import type { Checked } from './types.ts'
@@ -16,9 +16,9 @@ export function expectType (expected: Pick<Type, 'is' | 'format'>, actual: Type,
 }
 
 // TODO: De-duplicate this function with the one in operators/lifting.ts
-export function liftOverFacetType (
+export function liftOverAtomicType (
   type: Type,
-  check: (facetType: FacetType) => Checked<Type>
+  check: (atom: AtomicType) => Checked<Type>
 ): Checked<Type> {
   const errors: CompileError[] = []
   let capabilities = noCapabilities

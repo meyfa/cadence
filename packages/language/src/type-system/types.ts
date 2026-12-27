@@ -1,4 +1,5 @@
-export type Type = FacetType | UnionType
+export type Type = FacetType | UnionType | NoneType
+export type AtomicType = FacetType | NoneType
 
 declare const facetDataType: unique symbol
 
@@ -11,19 +12,31 @@ export interface FacetType<Facets extends readonly Facet[] = readonly Facet[]> {
   readonly has: (value: Value) => value is ValueForType<FacetType<Facets>>
   readonly of: (...data: DataForFacets<Facets>) => ValueForType<FacetType<Facets>>
 
-  readonly merge: (other: FacetType) => FacetType | undefined
-  readonly intersect: (other: FacetType) => FacetType | undefined
+  readonly merge: (other: AtomicType) => FacetType | undefined
+  readonly intersect: (other: AtomicType) => FacetType | undefined
 
   readonly getFacet: (name: string) => Facets[number]
 }
 
-export interface UnionType<Members extends readonly FacetType[] = readonly FacetType[]> {
+export interface UnionType<Members extends readonly AtomicType[] = readonly AtomicType[]> {
   readonly kind: 'UnionType'
   readonly members: Members
 
   readonly format: () => string
   readonly is: (other: Type) => boolean
   readonly has: (value: Value) => value is ValueForType<UnionType<Members>>
+}
+
+export interface NoneType {
+  readonly kind: 'NoneType'
+
+  readonly format: () => string
+  readonly is: (other: Type) => boolean
+  readonly has: (value: Value) => value is NoneValue
+  readonly of: () => NoneValue
+
+  readonly merge: (other: AtomicType) => NoneType | undefined
+  readonly intersect: (other: AtomicType) => NoneType | undefined
 }
 
 export interface Facet<Name extends string = string, Data = unknown> {
@@ -47,11 +60,15 @@ export interface Facet<Name extends string = string, Data = unknown> {
   readonly [facetDataType]?: Data
 }
 
-export type Value = FacetValue
+export type Value = FacetValue | NoneValue
 
 export interface FacetValue<Facets extends Facet = Facet> {
   readonly type: FacetType
   readonly data: ReadonlyMap<Facets['name'], unknown>
+}
+
+export interface NoneValue {
+  readonly type: NoneType
 }
 
 // helper types for facet generics
@@ -81,7 +98,9 @@ export type ValueForType<T> =
     ? FacetValue<Facets[number]>
     : T extends UnionType<infer Members>
       ? ValueForType<Members[number]>
-      : never
+      : T extends NoneType
+        ? NoneValue
+        : never
 
 export type FacetByName<Facets, Name extends string> =
   Extract<Facets, { readonly name: Name }>

@@ -1,9 +1,9 @@
 import { RecordFacet } from '../../type-system/base/record.ts'
-import type { Facet, FacetType, Value } from '../../type-system/types.ts'
+import type { Facet, Type, Value } from '../../type-system/types.ts'
 import { assert } from '../assert.ts'
 
 export class RecordBuilder {
-  private readonly types: Record<string, FacetType> = Object.create(null)
+  private readonly types: Record<string, Type> = Object.create(null)
   private readonly values: Record<string, Value> = Object.create(null)
 
   public set (name: string, value: Value): void {

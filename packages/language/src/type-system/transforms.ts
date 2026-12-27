@@ -1,18 +1,14 @@
 import { makeUnionType } from './factory.ts'
-import { isFacetType, isUnionType } from './guards.ts'
-import type { FacetType, Type } from './types.ts'
+import { isAtomicType, isUnionType } from './guards.ts'
+import type { AtomicType, Type } from './types.ts'
 
 /**
  * Returns an array of all atomic types (i.e., non-union types) that the given type can represent.
  * In other words, this splits a disjunction of types into the constituent types, of which exactly one
  * will be the actual type of a value at runtime.
  */
-export function getPossibleTypeAtoms (type: Type): readonly FacetType[] {
-  if (isFacetType(type)) {
-    return [type]
-  }
-
-  return type.members
+export function getPossibleTypeAtoms (type: Type): readonly AtomicType[] {
+  return isAtomicType(type) ? [type] : type.members
 }
 
 /**
@@ -24,15 +20,15 @@ export function computeTypeUnion (members: readonly Type[]): Type {
     throw new Error('Cannot compute union of an empty set of types')
   }
 
-  const flattened: FacetType[] = []
+  const flattened: AtomicType[] = []
 
   for (const member of members) {
     if (isUnionType(member)) {
       for (const nestedMember of member.members) {
-        appendUniqueType(flattened, nestedMember)
+        appendAtomicType(flattened, nestedMember)
       }
     } else {
-      appendUniqueType(flattened, member)
+      appendAtomicType(flattened, member)
     }
   }
 
@@ -43,7 +39,7 @@ export function computeTypeUnion (members: readonly Type[]): Type {
   return makeUnionType(...flattened)
 }
 
-function appendUniqueType (types: Type[], type: Type): void {
+function appendAtomicType (types: AtomicType[], type: AtomicType): void {
   // De-duplicate types that are bidirectionally assignable to each other, i.e. equivalent.
   if (!types.some((existing) => existing.is(type) && type.is(existing))) {
     types.push(type)
@@ -79,13 +75,13 @@ export function intersectTypes (a: Type, b: Type): Type | undefined {
   return combineAtoms(a, b, (atomA, atomB) => atomA.intersect(atomB))
 }
 
-type CombineAtoms = (atom: FacetType, otherAtom: FacetType) => FacetType | undefined
+type CombineAtoms = (atom: AtomicType, otherAtom: AtomicType) => AtomicType | undefined
 
 function combineAtoms (typeA: Type, typeB: Type, operation: CombineAtoms): Type | undefined {
   const atomsA = getPossibleTypeAtoms(typeA)
   const atomsB = getPossibleTypeAtoms(typeB)
 
-  const results: FacetType[] = []
+  const results: AtomicType[] = []
 
   for (const atomA of atomsA) {
     for (const atomB of atomsB) {

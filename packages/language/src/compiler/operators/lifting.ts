@@ -1,10 +1,12 @@
-import type { FacetType, Type } from '../../type-system/types.ts'
+import { isFacetType } from '../../type-system/guards.ts'
 import { computeTypeUnion, getPossibleTypeAtoms } from '../../type-system/transforms.ts'
+import type { AtomicType, FacetType, Type } from '../../type-system/types.ts'
 
-type CheckUnary = (type: FacetType) => Type | undefined
-type CheckBinary = (left: FacetType, right: FacetType) => Type | undefined
+type CheckUnary = (type: AtomicType) => Type | undefined
+type CheckBinary = (left: AtomicType, right: AtomicType) => Type | undefined
+type CheckBinaryFacet = (left: FacetType, right: FacetType) => Type | undefined
 
-export function liftOverFacetType (operand: Type, check: CheckUnary): Type | undefined {
+export function liftOverAtomicType (operand: Type, check: CheckUnary): Type | undefined {
   const results: Type[] = []
 
   for (const member of getPossibleTypeAtoms(operand)) {
@@ -21,9 +23,25 @@ export function liftOverFacetType (operand: Type, check: CheckUnary): Type | und
   return computeTypeUnion(results)
 }
 
-export function liftOverFacetTypes (left: Type, right: Type, check: CheckBinary): Type | undefined {
-  return liftOverFacetType(left, (leftFacet) => {
-    return liftOverFacetType(right, (rightFacet) => {
+export function liftOverAtomicTypes (left: Type, right: Type, check: CheckBinary): Type | undefined {
+  return liftOverAtomicType(left, (leftFacet) => {
+    return liftOverAtomicType(right, (rightFacet) => {
+      return check(leftFacet, rightFacet)
+    })
+  })
+}
+
+export function liftOverAtomicFacets (left: Type, right: Type, check: CheckBinaryFacet): Type | undefined {
+  return liftOverAtomicType(left, (leftFacet) => {
+    if (!isFacetType(leftFacet)) {
+      return undefined
+    }
+
+    return liftOverAtomicType(right, (rightFacet) => {
+      if (!isFacetType(rightFacet)) {
+        return undefined
+      }
+
       return check(leftFacet, rightFacet)
     })
   })

@@ -2,8 +2,8 @@ import type { RuntimeNumeric, Unit } from '@meyfa/cadence-utility'
 import { runtimeNumeric } from '@meyfa/cadence-utility'
 import assert from 'node:assert'
 import { describe, it } from 'node:test'
-import { makeFacet, makeFacetType, makeUnionType } from '../../src/type-system/factory.ts'
-import type { DataForFacet, DataForFacets, FacetValue, Value, ValueForType } from '../../src/type-system/types.ts'
+import { makeFacet, makeFacetType, makeNoneType, makeUnionType } from '../../src/type-system/factory.ts'
+import type { DataForFacet, DataForFacets, FacetValue, NoneType, NoneValue, Value, ValueForType } from '../../src/type-system/types.ts'
 import { expectTypeEquals } from '../test-utils.ts'
 
 const stringFacet = makeFacet<'string', string>('string', {})
@@ -25,6 +25,8 @@ const hertzType = makeFacetType(hertzFacet)
 
 const numericUnion = makeUnionType(decibelType, hertzType)
 
+const noneType = makeNoneType()
+
 describe('type-system', () => {
   describe('DataForFacet', () => {
     it('should infer facet data', () => {
@@ -41,27 +43,10 @@ describe('type-system', () => {
   })
 
   describe('ValueForType', () => {
-    it('should infer values for facet types and unions', () => {
+    it('should infer values for facet types, unions, and none', () => {
       expectTypeEquals<FacetValue<typeof stringFacet>, ValueForType<typeof stringType>>()
       expectTypeEquals<ValueForType<typeof decibelType> | ValueForType<typeof hertzType>, ValueForType<typeof numericUnion>>()
-    })
-  })
-
-  describe('get()', () => {
-    it('should infer a more specific data type from the value if available', () => {
-      const specificValue = decibelType.of(runtimeNumeric('db', 42))
-      const specificData = numericFacet.get(specificValue)
-      expectTypeEquals<RuntimeNumeric<Unit> & RuntimeNumeric<'db'>, typeof specificData>()
-      expectTypeEquals<'db', typeof specificData.unit>()
-      assert.strictEqual(specificData.unit, 'db')
-      assert.strictEqual(specificData.value, 42)
-
-      const widenedValue: Value = specificValue
-      const widenedData = numericFacet.get(widenedValue)
-      expectTypeEquals<RuntimeNumeric<Unit>, typeof widenedData>()
-      expectTypeEquals<Unit, typeof widenedData.unit>()
-      assert.strictEqual(widenedData.unit, 'db')
-      assert.strictEqual(widenedData.value, 42)
+      expectTypeEquals<NoneValue, ValueForType<NoneType>>()
     })
   })
 
@@ -116,6 +101,8 @@ describe('type-system', () => {
       assert.strictEqual(decibelFacet.is(numericType), false)
       assert.strictEqual(numericFacet.is(numericUnion), true)
       assert.strictEqual(decibelFacet.is(numericUnion), false)
+      assert.strictEqual(numericFacet.is(noneType), false)
+      assert.strictEqual(decibelFacet.is(noneType), false)
     })
 
     it('should check values', () => {
@@ -128,12 +115,19 @@ describe('type-system', () => {
       assert.strictEqual(decibelFacet.has(decibelValue), true)
       assert.strictEqual(numericFacet.has(decibelValue), true)
       assert.strictEqual(decibelFacet.has(broadRuntimeNumericValue), false)
+
+      const noneValue = noneType.of()
+
+      assert.strictEqual(stringFacet.has(noneValue), false)
+      assert.strictEqual(numericFacet.has(noneValue), false)
+      assert.strictEqual(decibelFacet.has(noneValue), false)
     })
 
     it('should retrieve facet data', () => {
       const pairValue = stringAndNumberType.of('hello', 42)
       const broadRuntimeNumericValue = numericType.of(runtimeNumeric(undefined, 5))
       const decibelValue = decibelType.of(runtimeNumeric('db', 42))
+      const noneValue = noneType.of()
 
       assert.strictEqual(stringFacet.get(pairValue), 'hello')
       assert.strictEqual(numberFacet.get(pairValue), 42)
@@ -141,6 +135,23 @@ describe('type-system', () => {
 
       assert.throws(() => stringFacet.get(decibelValue), /Value is not assignable to facet: string/)
       assert.throws(() => decibelFacet.get(broadRuntimeNumericValue), /Value is not assignable to facet: numeric/)
+      assert.throws(() => numericFacet.get(noneValue), /Value is not assignable to facet: numeric/)
+    })
+
+    it('should infer a more specific data type from the value if available', () => {
+      const specificValue = decibelType.of(runtimeNumeric('db', 42))
+      const specificData = numericFacet.get(specificValue)
+      expectTypeEquals<RuntimeNumeric<Unit> & RuntimeNumeric<'db'>, typeof specificData>()
+      expectTypeEquals<'db', typeof specificData.unit>()
+      assert.strictEqual(specificData.unit, 'db')
+      assert.strictEqual(specificData.value, 42)
+
+      const widenedValue: Value = specificValue
+      const widenedData = numericFacet.get(widenedValue)
+      expectTypeEquals<RuntimeNumeric<Unit>, typeof widenedData>()
+      expectTypeEquals<Unit, typeof widenedData.unit>()
+      assert.strictEqual(widenedData.unit, 'db')
+      assert.strictEqual(widenedData.value, 42)
     })
 
     it('should narrow values through has()', () => {
@@ -217,7 +228,7 @@ describe('type-system', () => {
       assert.strictEqual(decibelType.format(), 'numeric(db)')
     })
 
-    it('should compare assignability for exact, broader, incompatible, and union types', () => {
+    it('should compare assignability for exact, broader, incompatible, and other types', () => {
       assert.strictEqual(stringType.is(stringType), true)
       assert.strictEqual(stringType.is(stringAndNumberType), true)
       assert.strictEqual(stringAndNumberType.is(stringType), false)
@@ -229,6 +240,10 @@ describe('type-system', () => {
       assert.strictEqual(decibelType.is(numericUnion), false)
 
       assert.strictEqual(numericUnion.is(numericUnion), true)
+
+      assert.strictEqual(stringType.is(noneType), false)
+      assert.strictEqual(numericType.is(noneType), false)
+      assert.strictEqual(decibelType.is(noneType), false)
     })
 
     it('should create values with data map based on facets', () => {
@@ -250,6 +265,12 @@ describe('type-system', () => {
       assert.strictEqual(numberType.has(pairValue), true)
       assert.strictEqual(stringAndNumberType.has(stringValue), false)
       assert.strictEqual(numberType.has(stringValue), false)
+
+      const noneValue = noneType.of()
+
+      assert.strictEqual(stringType.has(noneValue), false)
+      assert.strictEqual(numberType.has(noneValue), false)
+      assert.strictEqual(stringAndNumberType.has(noneValue), false)
     })
 
     it('should return facets by name', () => {
@@ -289,6 +310,9 @@ describe('type-system', () => {
 
       const incompatibleMerge = decibelType.merge(hertzType)
       assert.strictEqual(incompatibleMerge, undefined)
+
+      const mergeWithNoneType = stringAndNumberType.merge(noneType)
+      assert.strictEqual(mergeWithNoneType, undefined)
     })
 
     it('should intersect types with compatible facets', () => {
@@ -311,6 +335,9 @@ describe('type-system', () => {
       const intersectedWithDecibel = stringAndDecibelType.intersect(stringAndNumberType)
       assert.ok(intersectedWithDecibel != null)
       assert.deepStrictEqual([...intersectedWithDecibel.facets.keys()], ['string'])
+
+      const intersectWithNoneType = stringAndNumberType.intersect(noneType)
+      assert.strictEqual(intersectWithNoneType, undefined)
     })
   })
 
@@ -322,6 +349,12 @@ describe('type-system', () => {
     it('should store members', () => {
       const primitiveUnion = makeUnionType(stringType, numberType)
       assert.deepStrictEqual(primitiveUnion.members, [stringType, numberType])
+
+      const noneUnion = makeUnionType(noneType)
+      assert.deepStrictEqual(noneUnion.members, [noneType])
+
+      const primitiveAndNoneUnion = makeUnionType(stringType, noneType)
+      assert.deepStrictEqual(primitiveAndNoneUnion.members, [stringType, noneType])
     })
 
     it('should format based on members', () => {
@@ -331,6 +364,12 @@ describe('type-system', () => {
 
       const singleMemberUnion = makeUnionType(stringType)
       assert.strictEqual(singleMemberUnion.format(), 'string')
+
+      const noneUnion = makeUnionType(noneType)
+      assert.strictEqual(noneUnion.format(), 'none')
+
+      const primitiveAndNoneUnion = makeUnionType(stringType, noneType)
+      assert.strictEqual(primitiveAndNoneUnion.format(), '(string | none)')
     })
 
     it('should compare assignability against members and other unions', () => {
@@ -346,6 +385,12 @@ describe('type-system', () => {
       assert.strictEqual(primitiveUnion.is(narrowerUnion), true)
       assert.strictEqual(narrowerUnion.is(primitiveUnion), false)
       assert.strictEqual(primitiveUnion.is(decibelType), false)
+
+      const noneUnion = makeUnionType(noneType)
+
+      assert.strictEqual(noneUnion.is(noneUnion), true)
+      assert.strictEqual(primitiveUnion.is(noneUnion), false)
+      assert.strictEqual(noneUnion.is(primitiveUnion), false)
     })
 
     it('should accept values from any compatible member type', () => {
@@ -361,6 +406,15 @@ describe('type-system', () => {
 
       assert.strictEqual(numericUnion.has(decibelValue), true)
       assert.strictEqual(numericUnion.has(broadRuntimeNumericValue), false)
+
+      const noneValue = noneType.of()
+
+      assert.strictEqual(primitiveUnion.has(noneValue), false)
+      assert.strictEqual(numericUnion.has(noneValue), false)
+
+      const primitiveAndNoneUnion = makeUnionType(stringType, noneType)
+      assert.strictEqual(primitiveAndNoneUnion.has(noneValue), true)
+      assert.strictEqual(primitiveAndNoneUnion.has(stringValue), true)
     })
 
     it('should narrow values through has()', () => {
@@ -372,7 +426,63 @@ describe('type-system', () => {
     })
   })
 
-  describe('Value', () => {
+  describe('NoneType', () => {
+    it('should create a NoneType', () => {
+      const noneType = makeNoneType()
+      expectTypeEquals<NoneType, typeof noneType>()
+      assert.strictEqual(noneType.kind, 'NoneType')
+    })
+
+    it('should format as "none"', () => {
+      const noneType = makeNoneType()
+      assert.strictEqual(noneType.format(), 'none')
+    })
+
+    it('should be assignable from itself', () => {
+      const noneTypeA = makeNoneType()
+      const noneTypeB = makeNoneType()
+      assert.strictEqual(noneTypeA.is(noneTypeB), true)
+      assert.strictEqual(noneTypeB.is(noneTypeA), true)
+    })
+
+    it('should not be assignable to or from any other type', () => {
+      const noneType = makeNoneType()
+
+      assert.strictEqual(noneType.is(numberType), false)
+      assert.strictEqual(noneType.is(stringType), false)
+      assert.strictEqual(numberType.is(noneType), false)
+      assert.strictEqual(stringType.is(noneType), false)
+    })
+
+    it('should create a NoneValue', () => {
+      const noneType = makeNoneType()
+      const noneValue = noneType.of()
+      expectTypeEquals<NoneValue, typeof noneValue>()
+      assert.strictEqual(noneValue.type, noneType)
+    })
+
+    it('should merge only with itself', () => {
+      const noneTypeA = makeNoneType()
+      const noneTypeB = makeNoneType()
+      const merged = noneTypeA.merge(noneTypeB)
+      expectTypeEquals<NoneType | undefined, typeof merged>()
+      assert.strictEqual(merged, noneTypeA)
+
+      assert.strictEqual(noneTypeA.merge(numberType), undefined)
+    })
+
+    it('should intersect only with itself', () => {
+      const noneTypeA = makeNoneType()
+      const noneTypeB = makeNoneType()
+      const intersected = noneTypeA.intersect(noneTypeB)
+      expectTypeEquals<NoneType | undefined, typeof intersected>()
+      assert.strictEqual(intersected, noneTypeA)
+
+      assert.strictEqual(noneTypeA.intersect(stringType), undefined)
+    })
+  })
+
+  describe('FacetValue', () => {
     it('should keep its originating type and per-facet data map', () => {
       const value = stringAndNumberType.of('hello', 42)
       const data = value.data as ReadonlyMap<string, unknown>
@@ -381,6 +491,15 @@ describe('type-system', () => {
       assert.strictEqual(value.data.get('string'), 'hello')
       assert.strictEqual(value.data.get('number'), 42)
       assert.strictEqual(data.has('missing'), false)
+    })
+  })
+
+  describe('NoneValue', () => {
+    it('should keep its originating type', () => {
+      const noneType = makeNoneType()
+      const noneValue = noneType.of()
+
+      assert.strictEqual(noneValue.type, noneType)
     })
   })
 })

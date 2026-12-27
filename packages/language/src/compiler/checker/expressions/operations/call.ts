@@ -1,13 +1,15 @@
 import { ast } from '@meyfa/cadence-ast'
 import { FunctionFacet } from '../../../../type-system/base/function.ts'
-import type { FacetType, Type } from '../../../../type-system/types.ts'
+import { isFacetType } from '../../../../type-system/guards.ts'
+import type { AtomicType, Type } from '../../../../type-system/types.ts'
+import { assert } from '../../../assert.ts'
 import { CompileError } from '../../../error.ts'
 import { mergeCapabilities, noCapabilities } from '../../capabilities.ts'
 import type { Scope } from '../../scopes.ts'
 import { checkArguments } from '../arguments.ts'
 import { checkExpression } from '../index.ts'
 import type { Checked } from '../types.ts'
-import { liftOverFacetType } from '../utilities.ts'
+import { liftOverAtomicType } from '../utilities.ts'
 
 export function checkCall (scope: Scope, expression: ast.Call): Checked<Type> {
   const errors: CompileError[] = []
@@ -27,8 +29,8 @@ export function checkCall (scope: Scope, expression: ast.Call): Checked<Type> {
     return { errors, capabilities }
   }
 
-  const lifted = liftOverFacetType(callee, (facetType) => {
-    return checkCallWithCalleeAtom(scope, expression, facetType)
+  const lifted = liftOverAtomicType(callee, (atom) => {
+    return checkCallWithCalleeAtom(scope, expression, atom)
   })
   errors.push(...lifted.errors)
   capabilities = mergeCapabilities(capabilities, lifted.capabilities)
@@ -39,10 +41,12 @@ export function checkCall (scope: Scope, expression: ast.Call): Checked<Type> {
 function checkCallWithCalleeAtom (
   scope: Scope,
   expression: ast.Call,
-  callee: FacetType
+  callee: AtomicType
 ): Checked<Type> {
   const errors: CompileError[] = []
   let capabilities = noCapabilities
+
+  assert(isFacetType(callee))
 
   const {
     parameters,

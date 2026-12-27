@@ -14,7 +14,7 @@ import { FunctionFacet } from '../../../src/type-system/base/function.ts'
 import { NumberFacet } from '../../../src/type-system/base/number.ts'
 import { RecordFacet } from '../../../src/type-system/base/record.ts'
 import { InstrumentFacet } from '../../../src/type-system/domain/instrument.ts'
-import { makeFacetType, makeUnionType } from '../../../src/type-system/factory.ts'
+import { makeFacetType, makeNoneType, makeUnionType } from '../../../src/type-system/factory.ts'
 import { makeSchema } from '../../../src/type-system/schema.ts'
 import type { Type } from '../../../src/type-system/types.ts'
 import { assertResultComplete } from '../../test-utils.ts'
@@ -1518,6 +1518,28 @@ describe('compiler/checker/index.ts', async () => {
       assert.strictEqual(result.result?.format(), '(number.bpm | number.hz)')
     })
 
+    it('should report property access on a NoneType union member', () => {
+      const valueType = makeUnionType(
+        RecordFacet.with({ value: NumberFacet.with('bpm').type() }).type(),
+        makeNoneType()
+      )
+      const scope = createLocalScope(createGlobalScope(new Map([
+        ['item', { name: 'item', type: valueType, definite: true }]
+      ])))
+      const expression = ast.make('PropertyAccess', range, {
+        object: identifier('item'),
+        property: identifier('value')
+      })
+
+      const result = checkExpression(scope, expression)
+
+      assert.deepStrictEqual(
+        result.errors.map((error) => error.message),
+        ['Type none has no property named "value"']
+      )
+      assert.strictEqual(result.result, undefined)
+    })
+
     it('should lift calls over all union members', () => {
       const functionType = makeUnionType(
         makeFacetType(FunctionFacet.with({
@@ -1543,6 +1565,28 @@ describe('compiler/checker/index.ts', async () => {
 
       assert.deepStrictEqual(result.errors, [])
       assert.strictEqual(result.result?.format(), '(number.bpm | number.hz)')
+    })
+
+    it('should reject calls on a union containing NoneType', () => {
+      const functionType = makeFacetType(FunctionFacet.with({
+        parameters: makeSchema([]),
+        returnType: NumberFacet.with('bpm').type(),
+        capabilities: { mayBlock: false }
+      }))
+      const calleeType = makeUnionType(functionType, makeNoneType())
+      const scope = createLocalScope(createGlobalScope(new Map([
+        ['func', { name: 'func', type: calleeType, definite: true }]
+      ])))
+      const expression = ast.make('Call', range, {
+        callee: identifier('func'),
+        arguments: []
+      })
+
+      const result = checkExpression(scope, expression)
+
+      assert.strictEqual(result.errors.length, 1)
+      assert.match(result.errors[0].message, /^Cannot call value of type /)
+      assert.strictEqual(result.result, undefined)
     })
 
     it('should intersect union types assigned in conditional branches', () => {
