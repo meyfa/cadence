@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { NumberFacet } from '../../src/type-system/base/number.ts'
 import { RecordFacet } from '../../src/type-system/base/record.ts'
 import { StringFacet } from '../../src/type-system/base/string.ts'
-import { makeFacetType, makeUnionType } from '../../src/type-system/factory.ts'
+import { makeFacetType, makeNoneType, makeUnionType } from '../../src/type-system/factory.ts'
 import { computeTypeUnion, getPossibleTypeAtoms, intersectTypes, mergeTypes } from '../../src/type-system/transforms.ts'
 
 describe('type-system/transforms.ts', () => {
@@ -18,6 +18,14 @@ describe('type-system/transforms.ts', () => {
       assert.strictEqual(atoms[0], facetType)
     })
 
+    it('should return the type itself for NoneType', () => {
+      const noneType = makeNoneType()
+
+      const atoms = getPossibleTypeAtoms(noneType)
+      assert.strictEqual(atoms.length, 1)
+      assert.strictEqual(atoms[0], noneType)
+    })
+
     it('should return the members for a UnionType', () => {
       const facetType1 = makeFacetType(NumberFacet.with('hz'), RecordFacet.with({
         foo: StringFacet.type()
@@ -27,12 +35,15 @@ describe('type-system/transforms.ts', () => {
         bar: StringFacet.type()
       }))
 
-      const unionType = makeUnionType(facetType1, facetType2)
+      const noneType = makeNoneType()
+
+      const unionType = makeUnionType(facetType1, facetType2, noneType)
 
       const atoms = getPossibleTypeAtoms(unionType)
-      assert.strictEqual(atoms.length, 2)
+      assert.strictEqual(atoms.length, 3)
       assert.strictEqual(atoms[0], facetType1)
       assert.strictEqual(atoms[1], facetType2)
+      assert.strictEqual(atoms[2], noneType)
     })
   })
 
@@ -48,9 +59,13 @@ describe('type-system/transforms.ts', () => {
 
       const facetTypeUnion = computeTypeUnion([facetType])
       assert.strictEqual(facetTypeUnion, facetType)
+
+      const noneType = makeNoneType()
+      const noneTypeUnion = computeTypeUnion([noneType])
+      assert.strictEqual(noneTypeUnion, noneType)
     })
 
-    it('should return a union type for multiple facet types', () => {
+    it('should return a union type for multiple atomic types', () => {
       const facetType1 = makeFacetType(NumberFacet.with('hz'), RecordFacet.with({
         foo: StringFacet.type()
       }))
@@ -59,11 +74,14 @@ describe('type-system/transforms.ts', () => {
         bar: StringFacet.type()
       }))
 
-      const unionType = computeTypeUnion([facetType1, facetType2])
+      const noneType = makeNoneType()
+
+      const unionType = computeTypeUnion([facetType1, facetType2, noneType])
       assert.strictEqual(unionType.kind, 'UnionType')
-      assert.strictEqual(unionType.members.length, 2)
+      assert.strictEqual(unionType.members.length, 3)
       assert.strictEqual(unionType.members[0], facetType1)
       assert.strictEqual(unionType.members[1], facetType2)
+      assert.strictEqual(unionType.members[2], noneType)
     })
 
     it('should remove duplicate types when computing the union', () => {
@@ -83,15 +101,22 @@ describe('type-system/transforms.ts', () => {
         bar: NumberFacet.type()
       }))
 
-      const unionType = computeTypeUnion([facetType1, facetType2, facetType3, facetType4, facetType5])
+      const noneType1 = makeNoneType()
+      const noneType2 = makeNoneType()
+
+      const unionType = computeTypeUnion([facetType1, facetType2, facetType3, facetType4, facetType5, noneType1, noneType2])
       assert.strictEqual(unionType.kind, 'UnionType')
-      assert.strictEqual(unionType.members.length, 3)
+      assert.strictEqual(unionType.members.length, 4)
       assert.strictEqual(unionType.members[0], facetType1)
       assert.strictEqual(unionType.members[1], facetType2)
       assert.strictEqual(unionType.members[2], facetType5)
+      assert.strictEqual(unionType.members[3], noneType1)
     })
 
     it('should flatten nested union types', () => {
+      const noneType1 = makeNoneType()
+      const noneType2 = makeNoneType()
+
       const facetType1 = makeFacetType(NumberFacet.with('hz'), RecordFacet.with({
         foo: StringFacet.type()
       }))
@@ -104,8 +129,8 @@ describe('type-system/transforms.ts', () => {
       }))
 
       // Nested union with duplicates
-      const nestedUnionType = makeUnionType(facetType1, facetType2, facetType3)
-      assert.strictEqual(nestedUnionType.members.length, 3)
+      const nestedUnionType = makeUnionType(facetType1, facetType2, facetType3, noneType1)
+      assert.strictEqual(nestedUnionType.members.length, 4)
 
       const facetType4 = makeFacetType(StringFacet, RecordFacet.with({
         bar: NumberFacet.type()
@@ -117,20 +142,23 @@ describe('type-system/transforms.ts', () => {
       // The input has multiple duplicates:
       // - facetType1 (nested) and facetType3 (nested) are duplicates
       // - facetType2 (nested) and facetType5 (top-level) are duplicates
+      // - noneType1 (nested) and noneType2 (top-level) are duplicates
       // - nestedUnionType also appears twice
       //
       // The expected output should have only unique types:
       // - facetType1
       // - facetType2
       // - facetType4
+      // - noneType1
 
-      const unionType = computeTypeUnion([nestedUnionType, facetType4, facetType5, nestedUnionType])
+      const unionType = computeTypeUnion([nestedUnionType, facetType4, facetType5, noneType2, nestedUnionType])
 
       assert.strictEqual(unionType.kind, 'UnionType')
-      assert.strictEqual(unionType.members.length, 3)
+      assert.strictEqual(unionType.members.length, 4)
       assert.strictEqual(unionType.members[0], facetType1)
       assert.strictEqual(unionType.members[1], facetType2)
-      assert.strictEqual(unionType.members[2], facetType4)
+      assert.strictEqual(unionType.members[2], noneType1)
+      assert.strictEqual(unionType.members[3], facetType4)
     })
 
     it('should not flatten types that are strictly subtypes of each other', () => {
@@ -163,6 +191,16 @@ describe('type-system/transforms.ts', () => {
       assert.strictEqual(merged.format(), '(string + number.hz)')
     })
 
+    it('should merge two NoneTypes into a single NoneType', () => {
+      const noneType1 = makeNoneType()
+      const noneType2 = makeNoneType()
+
+      const mergedNone = mergeTypes(noneType1, noneType2)
+
+      assert.ok(mergedNone != null)
+      assert.strictEqual(mergedNone.format(), 'none')
+    })
+
     it('should distribute merges over unions and normalize the result', () => {
       const stringType = StringFacet.type()
       const hertzType = NumberFacet.with('hz').type()
@@ -179,6 +217,11 @@ describe('type-system/transforms.ts', () => {
       const decibelType = NumberFacet.with('db').type()
 
       assert.strictEqual(mergeTypes(hertzType, decibelType), undefined)
+
+      const noneType = makeNoneType()
+
+      assert.strictEqual(mergeTypes(hertzType, noneType), undefined)
+      assert.strictEqual(mergeTypes(decibelType, noneType), undefined)
     })
   })
 
@@ -190,6 +233,16 @@ describe('type-system/transforms.ts', () => {
       const intersected = intersectTypes(stringType, stringAndNumberType)
 
       assert.strictEqual(intersected?.format(), 'string')
+    })
+
+    it('should intersect two NoneTypes into a single NoneType', () => {
+      const noneType1 = makeNoneType()
+      const noneType2 = makeNoneType()
+
+      const intersectedNone = intersectTypes(noneType1, noneType2)
+
+      assert.ok(intersectedNone != null)
+      assert.strictEqual(intersectedNone.format(), 'none')
     })
 
     it('should distribute intersections over unions and normalize the result', () => {
@@ -208,6 +261,11 @@ describe('type-system/transforms.ts', () => {
       const numberType = NumberFacet.type()
 
       assert.strictEqual(intersectTypes(stringType, numberType), undefined)
+
+      const noneType = makeNoneType()
+
+      assert.strictEqual(intersectTypes(stringType, noneType), undefined)
+      assert.strictEqual(intersectTypes(numberType, noneType), undefined)
     })
   })
 })

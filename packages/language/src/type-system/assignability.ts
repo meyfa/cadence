@@ -1,4 +1,4 @@
-import { isGenericCustomComparable, isGenericType, isUnionType } from './guards.ts'
+import { isGenericCustomComparable, isGenericType, isNoneType, isUnionType } from './guards.ts'
 import type { Facet, GenericValue, Type } from './types.ts'
 
 export function isGenericValueAssignableFrom (target: GenericValue, other: GenericValue): boolean {
@@ -32,6 +32,10 @@ export function isFacetAssignableFromFacet (target: Facet, other: Facet): boolea
 }
 
 export function isFacetAssignableFromType (target: Facet, type: Type): boolean {
+  if (isNoneType(type)) {
+    return false
+  }
+
   if (isUnionType(type)) {
     return type.members.every((member) => isFacetAssignableFromType(target, member))
   }
@@ -56,6 +60,13 @@ export function isTypeAssignableFromType (target: Type, other: Type): boolean {
 
   if (isUnionType(target)) {
     return target.members.some((targetMember) => isTypeAssignableFromType(targetMember, other))
+  }
+
+  const targetIsNone = isNoneType(target)
+  const otherIsNone = isNoneType(other)
+
+  if (targetIsNone || otherIsNone) {
+    return targetIsNone && otherIsNone
   }
 
   for (const targetFacet of target.facets.values()) {

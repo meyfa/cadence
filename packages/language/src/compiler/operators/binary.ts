@@ -9,7 +9,7 @@ import { Numbers } from '../../type-system/helpers.ts'
 import type { Type, Value } from '../../type-system/types.ts'
 import { fail } from '../assert.ts'
 import { areTypesEqualityComparable, areTypesRelationallyComparable, areValuesEqual, compareValues } from './comparison.ts'
-import { liftOverFacetTypes } from './lifting.ts'
+import { liftOverAtomicFacets } from './lifting.ts'
 
 export interface BinaryOperation {
   readonly operator: ast.BinaryOperator
@@ -20,7 +20,7 @@ export interface BinaryOperation {
 const add: BinaryOperation = {
   operator: '+',
 
-  check: (left, right) => liftOverFacetTypes(left, right, (left, right) => {
+  check: (left, right) => liftOverAtomicFacets(left, right, (left, right) => {
     if (StringFacet.is(left) && StringFacet.is(right)) {
       return StringFacet.type()
     }
@@ -69,7 +69,7 @@ const add: BinaryOperation = {
 const subtract: BinaryOperation = {
   operator: '-',
 
-  check: (left, right) => liftOverFacetTypes(left, right, (left, right) => {
+  check: (left, right) => liftOverAtomicFacets(left, right, (left, right) => {
     if (NumberFacet.is(left) && NumberFacet.is(right)) {
       const leftUnit = NumberFacet.detail(left)
       const rightUnit = NumberFacet.detail(right)
@@ -98,7 +98,7 @@ const subtract: BinaryOperation = {
 const multiply: BinaryOperation = {
   operator: '*',
 
-  check: (left, right) => liftOverFacetTypes(left, right, (left, right) => {
+  check: (left, right) => liftOverAtomicFacets(left, right, (left, right) => {
     if (NumberFacet.is(left) && NumberFacet.is(right)) {
       const leftUnit = NumberFacet.detail(left)
       const rightUnit = NumberFacet.detail(right)
@@ -146,7 +146,7 @@ const multiply: BinaryOperation = {
 const divide: BinaryOperation = {
   operator: '/',
 
-  check: (left, right) => liftOverFacetTypes(left, right, (left, right) => {
+  check: (left, right) => liftOverAtomicFacets(left, right, (left, right) => {
     if (NumberFacet.is(left) && NumberFacet.is(right)) {
       const leftUnit = NumberFacet.detail(left)
       const rightUnit = NumberFacet.detail(right)

@@ -13,6 +13,8 @@ import type { Scope } from '../../scopes.ts'
 import { checkExpression } from '../index.ts'
 import type { Checked } from '../types.ts'
 import { expectType } from '../utilities.ts'
+import { assert } from '../../../assert.ts'
+import { isFacetType } from '../../../../type-system/guards.ts'
 
 interface CurveDetail {
   readonly unit: Unit
@@ -70,6 +72,7 @@ export function checkCurve (scope: Scope, expression: ast.Curve): Checked<Type> 
         }
 
         for (const itemType of getPossibleTypeAtoms(itemCheck.result)) {
+          assert(isFacetType(itemType))
           append(CurveFacet.detail(itemType), item.range)
         }
         break
@@ -186,6 +189,7 @@ function checkCurveSegmentPoints (scope: Scope, points: readonly ast.Expression[
     }
 
     for (const pointType of getPossibleTypeAtoms(pointCheck.result)) {
+      assert(isFacetType(pointType))
       units.push({ unit: NumberFacet.detail(pointType), range: point.range })
     }
   }

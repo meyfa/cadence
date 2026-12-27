@@ -2,9 +2,10 @@ import type { ast } from '@meyfa/cadence-ast'
 import type { Numeric, Unit } from '@meyfa/cadence-utility'
 import { BooleanFacet } from '../../type-system/base/boolean.ts'
 import { NumberFacet } from '../../type-system/base/number.ts'
+import { isFacetType } from '../../type-system/guards.ts'
 import { Numbers } from '../../type-system/helpers.ts'
 import type { Type, Value } from '../../type-system/types.ts'
-import { liftOverFacetType } from './lifting.ts'
+import { liftOverAtomicType } from './lifting.ts'
 
 export interface UnaryOperation {
   readonly operator: ast.UnaryOperator
@@ -51,9 +52,9 @@ export const unaryOperations: Readonly<Record<ast.UnaryOperator, UnaryOperation>
 }
 
 function checkNumericOperand (operand: Type): Type | undefined {
-  return liftOverFacetType(operand, (facetType) => {
-    if (NumberFacet.is(facetType)) {
-      const unit = NumberFacet.detail(facetType)
+  return liftOverAtomicType(operand, (atom) => {
+    if (isFacetType(atom) && NumberFacet.is(atom)) {
+      const unit = NumberFacet.detail(atom)
       return NumberFacet.with(unit).type()
     }
 

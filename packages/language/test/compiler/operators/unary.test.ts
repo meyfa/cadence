@@ -7,7 +7,8 @@ import { BooleanFacet } from '../../../src/type-system/base/boolean.ts'
 import { NumberFacet } from '../../../src/type-system/base/number.ts'
 import { StringFacet } from '../../../src/type-system/base/string.ts'
 import { Numbers } from '../../../src/type-system/helpers.ts'
-import { makeUnionType } from '../../../src/type-system/factory.ts'
+import { makeNoneType, makeUnionType } from '../../../src/type-system/factory.ts'
+import { isFacetType } from '../../../src/type-system/guards.ts'
 
 function createNumericTestCases (operator: ast.UnaryOperator): void {
   it('should accept numeric FacetType', () => {
@@ -55,6 +56,12 @@ function createNumericTestCases (operator: ast.UnaryOperator): void {
 
     assert.strictEqual(unaryOperations[operator].check(invalidOperand), undefined)
   })
+
+  it('should reject NoneType', () => {
+    const operand = makeNoneType()
+    const result = unaryOperations[operator].check(operand)
+    assert.strictEqual(result, undefined)
+  })
 }
 
 describe('compiler/operators/unary.ts', () => {
@@ -70,6 +77,7 @@ describe('compiler/operators/unary.ts', () => {
     it('should return an equal value', () => {
       const operand = Numbers.of(runtimeNumeric('hz', 440))
       const result = unaryOperations['+'].compute(operand)
+      assert.ok(isFacetType(result.type))
       assert.strictEqual(NumberFacet.detail(result.type), 'hz')
       assert.strictEqual(NumberFacet.get(result).value, 440)
     })
@@ -81,6 +89,7 @@ describe('compiler/operators/unary.ts', () => {
     it('should return the negated value', () => {
       const operand = Numbers.of(runtimeNumeric('hz', 440))
       const result = unaryOperations['-'].compute(operand)
+      assert.ok(isFacetType(result.type))
       assert.strictEqual(NumberFacet.detail(result.type), 'hz')
       assert.strictEqual(NumberFacet.get(result).value, -440)
     })
@@ -120,6 +129,12 @@ describe('compiler/operators/unary.ts', () => {
       )
 
       assert.strictEqual(unaryOperations.not.check(invalidOperand), undefined)
+    })
+
+    it('should reject NoneType', () => {
+      const operand = makeNoneType()
+      const result = unaryOperations.not.check(operand)
+      assert.strictEqual(result, undefined)
     })
 
     it('should return the negated value', () => {

@@ -5,10 +5,12 @@ import { InstrumentFacet } from '../../type-system/domain/instrument.ts'
 import { ParameterFacet } from '../../type-system/domain/parameter.ts'
 import { PatternFacet } from '../../type-system/domain/pattern.ts'
 import { RoutingFacet } from '../../type-system/domain/routing.ts'
+import { isFacetType } from '../../type-system/guards.ts'
 import { Functions } from '../../type-system/helpers.ts'
 import { makeSchema } from '../../type-system/schema.ts'
 import { getPossibleTypeAtoms } from '../../type-system/transforms.ts'
 import type { Type, Value } from '../../type-system/types.ts'
+import { assert } from '../assert.ts'
 
 const play = Functions.of({
   parameters: makeSchema([
@@ -54,8 +56,11 @@ const automate = Functions.of({
     }
 
     for (const targetAtom of getPossibleTypeAtoms(targetType)) {
+      assert(isFacetType(targetAtom))
+
       const targetUnit = ParameterFacet.detail(targetAtom)
       const match = getPossibleTypeAtoms(curveType).every((curveAtom) => {
+        assert(isFacetType(curveAtom))
         return CurveFacet.detail(curveAtom) === targetUnit
       })
 

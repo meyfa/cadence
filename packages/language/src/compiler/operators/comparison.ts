@@ -1,8 +1,9 @@
 import { BooleanFacet } from '../../type-system/base/boolean.ts'
 import { NumberFacet } from '../../type-system/base/number.ts'
 import { StringFacet } from '../../type-system/base/string.ts'
-import type { FacetType, Type, Value } from '../../type-system/types.ts'
+import { isFacetType, isNoneType } from '../../type-system/guards.ts'
 import { getPossibleTypeAtoms } from '../../type-system/transforms.ts'
+import type { AtomicType, Type, Value } from '../../type-system/types.ts'
 import { fail } from '../assert.ts'
 
 /**
@@ -11,7 +12,7 @@ import { fail } from '../assert.ts'
 export function areTypesEqualityComparable (left: Type, right: Type): boolean {
   for (const leftFacet of getPossibleTypeAtoms(left)) {
     for (const rightFacet of getPossibleTypeAtoms(right)) {
-      if (!areFacetTypesEqualityComparable(leftFacet, rightFacet)) {
+      if (!areAtomicTypesEqualityComparable(leftFacet, rightFacet)) {
         return false
       }
     }
@@ -20,7 +21,14 @@ export function areTypesEqualityComparable (left: Type, right: Type): boolean {
   return true
 }
 
-function areFacetTypesEqualityComparable (left: FacetType, right: FacetType): boolean {
+function areAtomicTypesEqualityComparable (left: AtomicType, right: AtomicType): boolean {
+  const leftIsNone = isNoneType(left)
+  const rightIsNone = isNoneType(right)
+
+  if (leftIsNone || rightIsNone) {
+    return leftIsNone && rightIsNone
+  }
+
   if (NumberFacet.is(left) && NumberFacet.is(right)) {
     const leftUnit = NumberFacet.detail(left)
     const rightUnit = NumberFacet.detail(right)
@@ -43,6 +51,13 @@ function areFacetTypesEqualityComparable (left: FacetType, right: FacetType): bo
  * This assumes that the two values are of equality-comparable types.
  */
 export function areValuesEqual (left: Value, right: Value): boolean {
+  const leftIsNone = isNoneType(left.type)
+  const rightIsNone = isNoneType(right.type)
+
+  if (leftIsNone || rightIsNone) {
+    return leftIsNone && rightIsNone
+  }
+
   if (NumberFacet.has(left) && NumberFacet.has(right)) {
     const leftData = NumberFacet.get(left)
     const rightData = NumberFacet.get(right)
@@ -67,7 +82,7 @@ export function areValuesEqual (left: Value, right: Value): boolean {
 export function areTypesRelationallyComparable (left: Type, right: Type): boolean {
   for (const leftFacet of getPossibleTypeAtoms(left)) {
     for (const rightFacet of getPossibleTypeAtoms(right)) {
-      if (!areFacetTypesRelationallyComparable(leftFacet, rightFacet)) {
+      if (!areAtomicTypesRelationallyComparable(leftFacet, rightFacet)) {
         return false
       }
     }
@@ -76,7 +91,11 @@ export function areTypesRelationallyComparable (left: Type, right: Type): boolea
   return true
 }
 
-function areFacetTypesRelationallyComparable (left: FacetType, right: FacetType): boolean {
+function areAtomicTypesRelationallyComparable (left: AtomicType, right: AtomicType): boolean {
+  if (!isFacetType(left) || !isFacetType(right)) {
+    return false
+  }
+
   if (NumberFacet.is(left) && NumberFacet.is(right)) {
     const leftUnit = NumberFacet.detail(left)
     const rightUnit = NumberFacet.detail(right)

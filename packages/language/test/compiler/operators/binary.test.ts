@@ -1,18 +1,19 @@
 import { ast } from '@meyfa/cadence-ast'
+import { createSerialPattern } from '@meyfa/cadence-core'
 import type { Numeric } from '@meyfa/cadence-utility'
 import { runtimeNumeric } from '@meyfa/cadence-utility'
 import assert from 'node:assert'
 import { describe, it } from 'node:test'
 import { binaryOperations } from '../../../src/compiler/operators/binary.ts'
 import { BooleanFacet } from '../../../src/type-system/base/boolean.ts'
-import { NumberFacet } from '../../../src/type-system/base/number.ts'
-import { StringFacet } from '../../../src/type-system/base/string.ts'
-import { Numbers } from '../../../src/type-system/helpers.ts'
-import { PatternFacet } from '../../../src/type-system/domain/pattern.ts'
-import { createSerialPattern } from '@meyfa/cadence-core'
-import { RecordFacet } from '../../../src/type-system/base/record.ts'
 import { FunctionFacet } from '../../../src/type-system/base/function.ts'
-import { makeUnionType } from '../../../src/type-system/factory.ts'
+import { NumberFacet } from '../../../src/type-system/base/number.ts'
+import { RecordFacet } from '../../../src/type-system/base/record.ts'
+import { StringFacet } from '../../../src/type-system/base/string.ts'
+import { PatternFacet } from '../../../src/type-system/domain/pattern.ts'
+import { makeNoneType, makeUnionType } from '../../../src/type-system/factory.ts'
+import { isFacetType } from '../../../src/type-system/guards.ts'
+import { Numbers } from '../../../src/type-system/helpers.ts'
 
 describe('compiler/operators/binary.ts', () => {
   it('should be defined for all operators', () => {
@@ -67,6 +68,7 @@ describe('compiler/operators/binary.ts', () => {
         const leftValue = Numbers.of(runtimeNumeric(unit, 440))
         const rightValue = Numbers.of(runtimeNumeric(unit, 220))
         const resultValue = binaryOperations['+'].compute(leftValue, rightValue)
+        assert.ok(isFacetType(resultValue.type))
         assert.strictEqual(NumberFacet.detail(resultValue.type), unit)
         assert.strictEqual(NumberFacet.get(resultValue).value, 660)
       }
@@ -124,6 +126,13 @@ describe('compiler/operators/binary.ts', () => {
         }
       }
     })
+
+    it('should reject NoneType', () => {
+      const leftType = makeNoneType()
+      const rightType = makeNoneType()
+      const resultType = binaryOperations['+'].check(leftType, rightType)
+      assert.strictEqual(resultType, undefined)
+    })
   })
 
   describe('operator "-"', () => {
@@ -139,6 +148,7 @@ describe('compiler/operators/binary.ts', () => {
         const leftValue = Numbers.of(runtimeNumeric(unit, 660))
         const rightValue = Numbers.of(runtimeNumeric(unit, 220))
         const resultValue = binaryOperations['-'].compute(leftValue, rightValue)
+        assert.ok(isFacetType(resultValue.type))
         assert.strictEqual(NumberFacet.detail(resultValue.type), unit)
         assert.strictEqual(NumberFacet.get(resultValue).value, 440)
       }
@@ -192,6 +202,13 @@ describe('compiler/operators/binary.ts', () => {
         }
       }
     })
+
+    it('should reject NoneType', () => {
+      const leftType = makeNoneType()
+      const rightType = makeNoneType()
+      const resultType = binaryOperations['-'].check(leftType, rightType)
+      assert.strictEqual(resultType, undefined)
+    })
   })
 
   describe('operator "*"', () => {
@@ -212,6 +229,7 @@ describe('compiler/operators/binary.ts', () => {
       const leftValue = Numbers.of(runtimeNumeric('hz', 440))
       const rightValue = Numbers.of(runtimeNumeric(undefined, 2))
       const resultValue = binaryOperations['*'].compute(leftValue, rightValue)
+      assert.ok(isFacetType(resultValue.type))
       assert.strictEqual(NumberFacet.detail(resultValue.type), 'hz')
       assert.strictEqual(NumberFacet.get(resultValue).value, 880)
     })
@@ -323,6 +341,13 @@ describe('compiler/operators/binary.ts', () => {
         }
       }
     })
+
+    it('should reject NoneType', () => {
+      const leftType = makeNoneType()
+      const rightType = makeNoneType()
+      const resultType = binaryOperations['*'].check(leftType, rightType)
+      assert.strictEqual(resultType, undefined)
+    })
   })
 
   describe('operator "/"', () => {
@@ -343,6 +368,7 @@ describe('compiler/operators/binary.ts', () => {
       const leftValue = Numbers.of(runtimeNumeric('hz', 440))
       const rightValue = Numbers.of(runtimeNumeric('hz', 220))
       const resultValue = binaryOperations['/'].compute(leftValue, rightValue)
+      assert.ok(isFacetType(resultValue.type))
       assert.strictEqual(NumberFacet.detail(resultValue.type), undefined)
       assert.strictEqual(NumberFacet.get(resultValue).value, 2)
     })
@@ -359,6 +385,7 @@ describe('compiler/operators/binary.ts', () => {
       const leftValue = Numbers.of(runtimeNumeric('hz', 440))
       const rightValue = Numbers.of(runtimeNumeric(undefined, 2))
       const resultValue = binaryOperations['/'].compute(leftValue, rightValue)
+      assert.ok(isFacetType(resultValue.type))
       assert.strictEqual(NumberFacet.detail(resultValue.type), 'hz')
       assert.strictEqual(NumberFacet.get(resultValue).value, 220)
     })
@@ -461,6 +488,13 @@ describe('compiler/operators/binary.ts', () => {
         assert.strictEqual(result, undefined, `Expected operator "/" to reject operands: ${left.format()}, ${right.format()}`)
       }
     })
+
+    it('should reject NoneType', () => {
+      const leftType = makeNoneType()
+      const rightType = makeNoneType()
+      const resultType = binaryOperations['/'].check(leftType, rightType)
+      assert.strictEqual(resultType, undefined)
+    })
   })
 
   for (const operator of ['==', '!='] as const) {
@@ -470,7 +504,8 @@ describe('compiler/operators/binary.ts', () => {
           [NumberFacet.with(undefined).type(), NumberFacet.with(undefined).type()],
           [NumberFacet.with('hz').type(), NumberFacet.with('hz').type()],
           [StringFacet.type(), StringFacet.type()],
-          [BooleanFacet.type(), BooleanFacet.type()]
+          [BooleanFacet.type(), BooleanFacet.type()],
+          [makeNoneType(), makeNoneType()]
         ]
 
         for (const [leftType, rightType] of testCases) {
@@ -485,7 +520,9 @@ describe('compiler/operators/binary.ts', () => {
           [NumberFacet.with(undefined).type(), NumberFacet.with('hz').type()],
           [NumberFacet.with('hz').type(), NumberFacet.with(undefined).type()],
           [StringFacet.type(), BooleanFacet.type()],
-          [BooleanFacet.type(), StringFacet.type()]
+          [BooleanFacet.type(), StringFacet.type()],
+          [BooleanFacet.type(), makeNoneType()],
+          [makeNoneType(), BooleanFacet.type()]
         ]
 
         for (const [leftType, rightType] of testCases) {
@@ -519,7 +556,8 @@ describe('compiler/operators/binary.ts', () => {
           [StringFacet.type().of('Hello'), StringFacet.type().of('Hello'), true],
           [StringFacet.type().of('Hello'), StringFacet.type().of('World'), false],
           [BooleanFacet.type().of(true), BooleanFacet.type().of(true), true],
-          [BooleanFacet.type().of(true), BooleanFacet.type().of(false), false]
+          [BooleanFacet.type().of(true), BooleanFacet.type().of(false), false],
+          [makeNoneType().of(), makeNoneType().of(), true]
         ] as const
 
         for (const [leftValue, rightValue, expectedEqual] of testCases) {
@@ -599,7 +637,8 @@ describe('compiler/operators/binary.ts', () => {
           [NumberFacet.with(undefined).type(), NumberFacet.with('hz').type()],
           [NumberFacet.with('hz').type(), NumberFacet.with(undefined).type()],
           [StringFacet.type(), StringFacet.type()],
-          [BooleanFacet.type(), BooleanFacet.type()]
+          [BooleanFacet.type(), BooleanFacet.type()],
+          [makeNoneType(), makeNoneType()]
         ]
 
         for (const [leftType, rightType] of testCases) {
@@ -802,6 +841,13 @@ describe('compiler/operators/binary.ts', () => {
         // valid operand on one side, invalid operand on the other
         assert.strictEqual(binaryOperations[operator].check(validOperand, invalidOperand), undefined)
         assert.strictEqual(binaryOperations[operator].check(invalidOperand, validOperand), undefined)
+      })
+
+      it('should reject NoneType', () => {
+        const leftType = makeNoneType()
+        const rightType = makeNoneType()
+        const resultType = binaryOperations[operator].check(leftType, rightType)
+        assert.strictEqual(resultType, undefined)
       })
     })
   }

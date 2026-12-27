@@ -1,6 +1,6 @@
 import { isFacetAssignableFromFacet, isFacetAssignableFromType, isTypeAssignableFromType } from './assignability.ts'
-import { isFacet } from './guards.ts'
-import type { DataForFacets, Facet, FacetType, FacetValue, Generics, SpecificFacetDataForValue, Type, UnionType, Value, ValueForType } from './types.ts'
+import { isFacet, isFacetType, isFacetValue, isNoneType } from './guards.ts'
+import type { AtomicType, DataForFacets, Facet, FacetType, FacetValue, Generics, NoneType, NoneValue, SpecificFacetDataForValue, Type, UnionType, Value, ValueForType } from './types.ts'
 
 export interface FacetOptions<Data = unknown> {
   readonly format?: () => string
@@ -37,7 +37,7 @@ export function makeFacet<const Name extends string, Data> (
     },
 
     get: <const V extends Value>(value: V): SpecificFacetDataForValue<V, Name, Data> => {
-      if (!isFacetAssignableFromType(facet, value.type)) {
+      if (!isFacetValue(value) || !isFacetAssignableFromType(facet, value.type)) {
         throw new Error(`Value is not assignable to facet: ${facet.format()}`)
       }
 
@@ -129,8 +129,8 @@ export function makeFacetType<const Facets extends readonly Facet[]> (
       return { type, data: dataMap }
     },
 
-    merge: (other: FacetType): FacetType | undefined => mergeFacetTypes(type, other),
-    intersect: (other: FacetType): FacetType | undefined => intersectFacetTypes(type, other),
+    merge: (other: AtomicType): FacetType | undefined => mergeFacetTypes(type, other),
+    intersect: (other: AtomicType): FacetType | undefined => intersectFacetTypes(type, other),
 
     getFacet: (name: string): Facets[number] => {
       const facet = type.facets.get(name)
@@ -144,9 +144,13 @@ export function makeFacetType<const Facets extends readonly Facet[]> (
   return type
 }
 
-function mergeFacetTypes (type: FacetType, other: FacetType): FacetType | undefined {
+function mergeFacetTypes (type: FacetType, other: AtomicType): FacetType | undefined {
   if (other === type) {
     return type
+  }
+
+  if (!isFacetType(other)) {
+    return undefined
   }
 
   const resultFacets: Facet[] = []
@@ -171,9 +175,13 @@ function mergeFacetTypes (type: FacetType, other: FacetType): FacetType | undefi
   return makeFacetType(...resultFacets)
 }
 
-function intersectFacetTypes (type: FacetType, other: FacetType): FacetType | undefined {
+function intersectFacetTypes (type: FacetType, other: AtomicType): FacetType | undefined {
   if (other === type) {
     return type
+  }
+
+  if (!isFacetType(other)) {
+    return undefined
   }
 
   const resultFacets: Facet[] = []
@@ -199,7 +207,7 @@ function intersectFacetTypes (type: FacetType, other: FacetType): FacetType | un
   return makeFacetType(...resultFacets)
 }
 
-export function makeUnionType<const Members extends readonly FacetType[]> (
+export function makeUnionType<const Members extends readonly AtomicType[]> (
   ...members: Members
 ): UnionType<Members> {
   if (members.length === 0) {
@@ -226,4 +234,37 @@ export function makeUnionType<const Members extends readonly FacetType[]> (
   } satisfies UnionType<Members>
 
   return type
+}
+
+// single instance for performance, not to be used for identity comparison
+const noneTypeSingleton: NoneType = {
+  kind: 'NoneType',
+
+  format: () => 'none',
+
+  is: (other: Type): boolean => {
+    return isTypeAssignableFromType(noneTypeSingleton, other)
+  },
+
+  has: (value: Value): value is NoneValue => {
+    return isTypeAssignableFromType(noneTypeSingleton, value.type)
+  },
+
+  of: () => noneValueSingleton,
+
+  merge: (other: AtomicType): NoneType | undefined => {
+    return isNoneType(other) ? noneTypeSingleton : undefined
+  },
+
+  intersect: (other: AtomicType): NoneType | undefined => {
+    return isNoneType(other) ? noneTypeSingleton : undefined
+  }
+} satisfies Type
+
+const noneValueSingleton: NoneValue = {
+  type: noneTypeSingleton
+} satisfies NoneValue
+
+export function makeNoneType (): NoneType {
+  return noneTypeSingleton
 }
