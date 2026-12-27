@@ -28,5 +28,20 @@
     "name": "CompileError",
     "message": "Incompatible operand for \"not\": string",
     "range": {"offset": 150, "length": 7, "line": 8, "column": 14, "filePath": "expressions/logical-error.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Incompatible operands for \"and\": none, none",
+    "range": {"offset": 175, "length": 13, "line": 10, "column": 17, "filePath": "expressions/logical-error.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Incompatible operands for \"or\": none, none",
+    "range": {"offset": 204, "length": 12, "line": 11, "column": 16, "filePath": "expressions/logical-error.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Incompatible operand for \"not\": none",
+    "range": {"offset": 229, "length": 8, "line": 13, "column": 12, "filePath": "expressions/logical-error.cadence"}
   }
 ]

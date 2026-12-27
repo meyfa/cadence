@@ -12,3 +12,9 @@ number_boolean_neq = 42 != true
 
 number_generics_eq = 42 == 10.hz
 number_generics_neq = 42 != 10.hz
+
+none_string_eq = none == "none"
+none_string_neq = none != "none"
+
+string_none_eq = "none" == none
+string_none_neq = "none" != none

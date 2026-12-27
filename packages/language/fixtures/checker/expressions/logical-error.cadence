@@ -6,3 +6,8 @@ string_or_string = "a" or "b"
 
 not_number = not 1
 not_string = not "a"
+
+none_and_none = none and none
+none_or_none = none or none
+
+not_none = not none

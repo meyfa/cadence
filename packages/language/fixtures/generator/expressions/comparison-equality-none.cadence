@@ -1,0 +1,9 @@
+// test:get_property ["track", "tempo"]
+
+x = none
+
+if x == none {
+  & track (100.bpm) {}
+}, else {
+  & track (200.bpm) {}
+}

@@ -15,3 +15,5 @@ fn = (x: number, y: number) {
 }
 
 z = fn(16, 8)
+
+empty = none

@@ -51,6 +51,7 @@ export interface NodeByType {
   CombinedType: CombinedType
 
   // Primitive Values
+  None: None
   Boolean: Boolean
   Number: Number
   String: String
@@ -74,6 +75,7 @@ export type AnyNode = NodeByType[keyof NodeByType]
 
 export type Value =
   Identifier |
+  None |
   Boolean |
   Number |
   String |
@@ -258,6 +260,10 @@ export interface CombinedType extends ASTNode {
 }
 
 // Primitive Values
+
+export interface None extends ASTNode {
+  readonly type: 'None'
+}
 
 export interface Boolean extends ASTNode {
   readonly type: 'Boolean'
