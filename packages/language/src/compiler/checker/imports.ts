@@ -1,7 +1,7 @@
 import type { ast } from '@meyfa/cadence-ast'
 import { getStandardModuleNames, getStandardModuleValue } from '../../library/modules.ts'
 import { ModuleFacet } from '../../type-system/base/module.ts'
-import type { Value } from '../../type-system/types.ts'
+import type { FacetValue } from '../../type-system/types.ts'
 import { CompileError } from '../error.ts'
 import type { Binding } from './scopes.ts'
 
@@ -72,7 +72,7 @@ function getImportBindings (defaults: ReadonlySet<string>, aliases: ReadonlyMap<
   return result
 }
 
-function ensureStandardModule (moduleName: string): Value<typeof ModuleFacet> {
+function ensureStandardModule (moduleName: string): FacetValue<typeof ModuleFacet> {
   const module = getStandardModuleValue(moduleName)
   if (module == null) {
     throw new Error(`Missing standard library module: ${moduleName}`)

@@ -3,7 +3,7 @@ import { runtimeNumeric } from '@meyfa/cadence-utility'
 import assert from 'node:assert'
 import { describe, it } from 'node:test'
 import { makeFacet, makeFacetType, makeUnionType } from '../../src/type-system/factory.ts'
-import type { DataForFacet, DataForFacets, Value, ValueForType } from '../../src/type-system/types.ts'
+import type { DataForFacet, DataForFacets, FacetValue, Value, ValueForType } from '../../src/type-system/types.ts'
 import { expectTypeEquals } from '../test-utils.ts'
 
 const stringFacet = makeFacet<'string', string>('string', {})
@@ -42,7 +42,7 @@ describe('type-system', () => {
 
   describe('ValueForType', () => {
     it('should infer values for facet types and unions', () => {
-      expectTypeEquals<Value<typeof stringFacet>, ValueForType<typeof stringType>>()
+      expectTypeEquals<FacetValue<typeof stringFacet>, ValueForType<typeof stringType>>()
       expectTypeEquals<ValueForType<typeof decibelType> | ValueForType<typeof hertzType>, ValueForType<typeof numericUnion>>()
     })
   })
@@ -148,7 +148,7 @@ describe('type-system', () => {
       if (!numericFacet.has(maybeFacetValue)) {
         assert.fail('Expected numericFacet.has() to narrow a decibel value')
       }
-      const narrowedFacetValue: Value<typeof numericFacet> = maybeFacetValue
+      const narrowedFacetValue: FacetValue<typeof numericFacet> = maybeFacetValue
       assert.strictEqual(numericFacet.get(narrowedFacetValue).unit, 'db')
     })
 

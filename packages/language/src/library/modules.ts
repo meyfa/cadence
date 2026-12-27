@@ -1,6 +1,6 @@
 import type { Module } from '../type-system/base/module.ts'
 import { ModuleFacet } from '../type-system/base/module.ts'
-import type { Value } from '../type-system/types.ts'
+import type { FacetValue } from '../type-system/types.ts'
 import { effectsModule } from './modules/effects.ts'
 import { instrumentsModule } from './modules/instruments.ts'
 import { sourcesModule } from './modules/sources.ts'
@@ -17,13 +17,13 @@ export function getStandardModuleNames (): ReadonlySet<string> {
   return standardLibraryModuleNames
 }
 
-export function getStandardModuleValue (name: string): Value<typeof ModuleFacet> | undefined {
+export function getStandardModuleValue (name: string): FacetValue<typeof ModuleFacet> | undefined {
   const value = standardLibrary.get(name)
   if (value == null) {
     return undefined
   }
 
-  return value as Value<typeof ModuleFacet>
+  return value as FacetValue<typeof ModuleFacet>
 }
 
 export function getStandardModule (name: string): Module | undefined {
