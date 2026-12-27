@@ -4,3 +4,5 @@ string_eq = "hello" == "world"
 string_neq = "hello" != "world"
 boolean_eq = true == false
 boolean_neq = true != false
+none_eq = none == none
+none_neq = none != none

@@ -16,6 +16,7 @@ import { generateBoolean } from './primitives/boolean.ts'
 import { generateCurve } from './primitives/curve.ts'
 import { generateFunction } from './primitives/function.ts'
 import { generateIdentifier } from './primitives/identifier.ts'
+import { generateNone } from './primitives/none.ts'
 import { generateNumber } from './primitives/number.ts'
 import { generatePattern } from './primitives/pattern.ts'
 import { generateString } from './primitives/string.ts'
@@ -29,6 +30,8 @@ export function resolve (scope: Scope, expression: ast.Expression): Value {
     // Primitives
     case 'Identifier':
       return generateIdentifier(scope, expression)
+    case 'None':
+      return generateNone(scope, expression)
     case 'Boolean':
       return generateBoolean(scope, expression)
     case 'Number':

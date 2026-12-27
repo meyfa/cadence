@@ -5,3 +5,5 @@ string_relation = "1" < "2"
 
 number_string_lt = 42 < "43"
 number_string_le = 42 <= "43"
+
+number_none_relation = 42 < none

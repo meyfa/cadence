@@ -48,5 +48,25 @@
     "name": "CompileError",
     "message": "Incompatible operands for \"!=\": number, number.hz",
     "range": {"offset": 329, "length": 11, "line": 14, "column": 23, "filePath": "expressions/comparison-equality-error.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Incompatible operands for \"==\": none, string",
+    "range": {"offset": 359, "length": 14, "line": 16, "column": 18, "filePath": "expressions/comparison-equality-error.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Incompatible operands for \"!=\": none, string",
+    "range": {"offset": 392, "length": 14, "line": 17, "column": 19, "filePath": "expressions/comparison-equality-error.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Incompatible operands for \"==\": string, none",
+    "range": {"offset": 425, "length": 14, "line": 19, "column": 18, "filePath": "expressions/comparison-equality-error.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Incompatible operands for \"!=\": string, none",
+    "range": {"offset": 458, "length": 14, "line": 20, "column": 19, "filePath": "expressions/comparison-equality-error.cadence"}
   }
 ]

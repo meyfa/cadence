@@ -16,6 +16,7 @@ import { checkBoolean } from './primitives/boolean.ts'
 import { checkCurve } from './primitives/curve.ts'
 import { checkFunction } from './primitives/function.ts'
 import { checkIdentifier } from './primitives/identifier.ts'
+import { checkNone } from './primitives/none.ts'
 import { checkNumber } from './primitives/number.ts'
 import { checkPattern } from './primitives/pattern.ts'
 import { checkString } from './primitives/string.ts'
@@ -26,6 +27,8 @@ export function checkExpression (scope: Scope, expression: ast.Expression): Chec
     // Primitives
     case 'Identifier':
       return checkIdentifier(scope, expression)
+    case 'None':
+      return checkNone(scope, expression)
     case 'Boolean':
       return checkBoolean(scope, expression)
     case 'Number':

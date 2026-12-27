@@ -23,5 +23,10 @@
     "name": "CompileError",
     "message": "Incompatible operands for \"<=\": number, string",
     "range": {"offset": 159, "length": 10, "line": 7, "column": 20, "filePath": "expressions/comparison-relation-error.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Incompatible operands for \"<\": number, none",
+    "range": {"offset": 194, "length": 9, "line": 9, "column": 24, "filePath": "expressions/comparison-relation-error.cadence"}
   }
 ]

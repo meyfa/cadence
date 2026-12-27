@@ -1,5 +1,5 @@
 {
-  "text": "world = \"World\"\n\nmy_record = {\n  @foo = \"Hello, {world}!\"\n}\n\nif my_record.foo == \"Hello, World!\" {\n  ok = true\n}, else {\n  ok = false\n}\n\nfn = (x: number, y: number) {\n  & x * y\n}\n\nz = fn(16, 8)\n",
+  "text": "world = \"World\"\n\nmy_record = {\n  @foo = \"Hello, {world}!\"\n}\n\nif my_record.foo == \"Hello, World!\" {\n  ok = true\n}, else {\n  ok = false\n}\n\nfn = (x: number, y: number) {\n  & x * y\n}\n\nz = fn(16, 8)\n\nempty = none\n",
   "type": "Program",
   "children": [
     {
@@ -496,6 +496,39 @@
                 {
                   "text": ")",
                   "type": ")",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "empty = none",
+      "type": "Assignment",
+      "children": [
+        {
+          "text": "empty",
+          "type": "VariableDefinition",
+          "children": []
+        },
+        {
+          "text": "=",
+          "type": "=",
+          "children": []
+        },
+        {
+          "text": "none",
+          "type": "AccessOrCall",
+          "children": [
+            {
+              "text": "none",
+              "type": "None",
+              "children": [
+                {
+                  "text": "none",
+                  "type": "keyword",
                   "children": []
                 }
               ]

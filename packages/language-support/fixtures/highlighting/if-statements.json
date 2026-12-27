@@ -49,5 +49,11 @@
   {"from": 129, "to": 132, "text": "not", "classes": ["keyword"]},
   {"from": 133, "to": 136, "text": "baz", "classes": ["variable"]},
   {"from": 137, "to": 138, "text": "{", "classes": ["brace"]},
-  {"from": 138, "to": 139, "text": "}", "classes": ["brace"]}
+  {"from": 138, "to": 139, "text": "}", "classes": ["brace"]},
+  {"from": 141, "to": 143, "text": "if", "classes": ["keyword"]},
+  {"from": 144, "to": 152, "text": "optional", "classes": ["variable"]},
+  {"from": 153, "to": 155, "text": "==", "classes": ["operator"]},
+  {"from": 156, "to": 160, "text": "none", "classes": ["keyword"]},
+  {"from": 161, "to": 162, "text": "{", "classes": ["brace"]},
+  {"from": 162, "to": 163, "text": "}", "classes": ["brace"]}
 ]

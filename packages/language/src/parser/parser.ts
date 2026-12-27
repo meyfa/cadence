@@ -17,6 +17,12 @@ const identifier_: Parser<ast.Identifier> = p.token((t) => {
     : undefined
 })
 
+const none_: Parser<ast.None> = p.token((t) => {
+  return t.name === 'word' && t.text === 'none'
+    ? ast.make('None', getSourceRange(t), {})
+    : undefined
+})
+
 const boolean_: Parser<ast.Boolean> = p.token((t) => {
   return t.name === 'word' && (t.text === 'true' || t.text === 'false')
     ? ast.make('Boolean', getSourceRange(t), { value: t.text === 'true' })
@@ -407,6 +413,7 @@ const recordValue_: Parser<ast.RecordValue> = p.abc(
 
 const value_: Parser<ast.Value> = p.choice<Token, unknown, ast.Value>(
   identifier_,
+  none_,
   boolean_,
   number_,
   string_,

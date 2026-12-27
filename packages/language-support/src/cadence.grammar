@@ -78,6 +78,8 @@ Unit[@dynamicPrecedence=1] {
 VariableDefinition { word }
 VariableName { word }
 
+None { kw<"none"> }
+
 Boolean { kw<"true"> | kw<"false"> }
 
 Number { number }
@@ -224,6 +226,7 @@ primary {
   "(" expression ")" |
   Call |
   VariableName |
+  None |
   Boolean |
   Number |
   String |
