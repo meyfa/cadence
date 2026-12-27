@@ -9,12 +9,12 @@
         "name": {
           "name": "value",
           "type": "Identifier",
-          "range": {"offset": 0, "length": 5, "column": 1, "line": 1, "filePath": "none-literal.cadence"}
+          "range": {"offset": 0, "length": 5, "line": 1, "column": 1, "filePath": "none-literal.cadence"}
         },
         "values": [
           {
             "type": "None",
-            "range": {"offset": 8, "length": 4, "column": 9, "line": 1, "filePath": "none-literal.cadence"}
+            "range": {"offset": 8, "length": 4, "line": 1, "column": 9, "filePath": "none-literal.cadence"}
           }
         ],
         "type": "SimpleStatement",
