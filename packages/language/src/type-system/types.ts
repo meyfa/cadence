@@ -33,7 +33,7 @@ export interface Facet<Name extends string = string, Data = unknown> {
 
   readonly format: () => string
   readonly is: (other: Facet | Type) => boolean
-  readonly has: (value: Value) => value is Value<Facet<Name, Data>>
+  readonly has: (value: Value) => value is FacetValue<Facet<Name, Data>>
   readonly get: <const V extends Value>(value: V) => SpecificFacetDataForValue<V, Name, Data>
 
   readonly merge: (other: Facet) => Facet | undefined
@@ -47,7 +47,9 @@ export interface Facet<Name extends string = string, Data = unknown> {
   readonly [facetDataType]?: Data
 }
 
-export interface Value<Facets extends Facet = Facet> {
+export type Value = FacetValue
+
+export interface FacetValue<Facets extends Facet = Facet> {
   readonly type: FacetType
   readonly data: ReadonlyMap<Facets['name'], unknown>
 }
@@ -76,7 +78,7 @@ export type DataForFacets<Facets> =
 
 export type ValueForType<T> =
   T extends FacetType<infer Facets>
-    ? Value<Facets[number]>
+    ? FacetValue<Facets[number]>
     : T extends UnionType<infer Members>
       ? ValueForType<Members[number]>
       : never
@@ -94,7 +96,7 @@ type UntypedFacetDataFallback<Facets, Fallback> =
       : never
     : never
 
-export type SpecificFacetDataForValue<V extends Value, Name extends string, Fallback> = V extends Value<infer Facets>
+export type SpecificFacetDataForValue<V extends Value, Name extends string, Fallback> = V extends FacetValue<infer Facets>
   ? [FacetDataByName<Facets, Name>] extends [never]
       ? UntypedFacetDataFallback<Facets, Fallback>
       : Fallback & FacetDataByName<Facets, Name>

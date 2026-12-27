@@ -1,6 +1,6 @@
 import { isFacetAssignableFromFacet, isFacetAssignableFromType, isTypeAssignableFromType } from './assignability.ts'
 import { isFacet } from './guards.ts'
-import type { DataForFacets, Facet, FacetType, Generics, SpecificFacetDataForValue, Type, UnionType, Value, ValueForType } from './types.ts'
+import type { DataForFacets, Facet, FacetType, FacetValue, Generics, SpecificFacetDataForValue, Type, UnionType, Value, ValueForType } from './types.ts'
 
 export interface FacetOptions<Data = unknown> {
   readonly format?: () => string
@@ -32,7 +32,7 @@ export function makeFacet<const Name extends string, Data> (
       }
     },
 
-    has: (value: Value): value is Value<Facet<Name, Data>> => {
+    has: (value: Value): value is FacetValue<Facet<Name, Data>> => {
       return isFacetAssignableFromType(facet, value.type)
     },
 

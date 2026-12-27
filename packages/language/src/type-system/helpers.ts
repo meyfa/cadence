@@ -10,7 +10,7 @@ import { CurveFacet } from './domain/curve.ts'
 import { ParameterFacet } from './domain/parameter.ts'
 import { makeFacetType } from './factory.ts'
 import type { Schema } from './schema.ts'
-import type { Facet, FacetType, Type, Value } from './types.ts'
+import type { Facet, FacetType, FacetValue, Type, Value } from './types.ts'
 
 export const Functions = {
   of: <const S extends Schema, const R extends Type, const Context> (
@@ -43,19 +43,19 @@ export const Modules = {
 }
 
 export const Numbers = {
-  of: <const U extends Unit> (value: RuntimeNumeric<U>): Value<Facet<'number', RuntimeNumeric<U>>> => {
+  of: <const U extends Unit> (value: RuntimeNumeric<U>): FacetValue<Facet<'number', RuntimeNumeric<U>>> => {
     return NumberFacet.with(value.unit).type().of(value)
   }
 }
 
 export const Parameters = {
-  of: <const U extends Unit> (value: Parameter<U>): Value<Facet<'parameter', Parameter<U>>> => {
+  of: <const U extends Unit> (value: Parameter<U>): FacetValue<Facet<'parameter', Parameter<U>>> => {
     return ParameterFacet.with(value.unit).type().of(value)
   }
 }
 
 export const Curves = {
-  of: <const U extends Unit> (value: RelativeCurve<U>): Value<Facet<'curve', RelativeCurve<U>>> => {
+  of: <const U extends Unit> (value: RelativeCurve<U>): FacetValue<Facet<'curve', RelativeCurve<U>>> => {
     return CurveFacet.with(value.unit).type().of(value)
   }
 }

@@ -12,7 +12,7 @@ import type { SemanticModel } from '../../../src/index.ts'
 import { FunctionFacet } from '../../../src/type-system/base/function.ts'
 import { PatternFacet } from '../../../src/type-system/domain/pattern.ts'
 import { Numbers } from '../../../src/type-system/helpers.ts'
-import type { Facet, Value } from '../../../src/type-system/types.ts'
+import type { Facet, FacetValue, Value } from '../../../src/type-system/types.ts'
 
 function createFunctionContext (): GlobalScope {
   const semantic: SemanticModel = {
@@ -36,7 +36,7 @@ function getPatternBuiltin (name: string): PatternBuiltin {
   return builtin
 }
 
-function invoke (builtin: PatternBuiltin, self: Value<Facet<'pattern', Pattern>>, args: Record<string, Value>): Value {
+function invoke (builtin: PatternBuiltin, self: FacetValue<Facet<'pattern', Pattern>>, args: Record<string, Value>): Value {
   const context = createFunctionContext()
   const functionValue = builtin.bind(PatternFacet.get(self))
 
