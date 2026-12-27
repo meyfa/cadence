@@ -26,13 +26,16 @@
   "bugs": {
     "url": "https://github.com/meyfa/cadence/issues"
   },
+  "engines": {
+    "node": ">=26.14.0"
+  },
   "devDependencies": {
     "@eslint/compat": "2.1.1",
     "@lezer/generator": "1.8.1",
     "@meyfa/eslint-config": "9.0.0",
     "@tailwindcss/vite": "4.3.3",
     "@testing-library/react": "16.3.3",
-    "@types/node": "24.19.2",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.2",
