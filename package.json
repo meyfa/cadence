@@ -53,21 +53,21 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@codemirror/commands": "6.11.1",
+    "@codemirror/commands": "6.11.2",
     "@codemirror/language": "6.13.1",
-    "@codemirror/lint": "6.9.7",
+    "@codemirror/lint": "6.9.8",
     "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.43.14",
+    "@codemirror/view": "6.44.5",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
     "@headlessui/react": "2.2.10",
     "@lezer/highlight": "1.2.5",
-    "@lezer/lr": "1.4.11",
-    "@mui/icons-material": "9.4.0",
-    "@mui/material": "9.4.0",
+    "@lezer/lr": "1.4.14",
+    "@mui/icons-material": "9.6.0",
+    "@mui/material": "9.6.0",
     "clsx": "2.1.1",
     "codemirror": "6.0.2",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }
