@@ -224,6 +224,35 @@ describe('compiler/generator/index.ts', async () => {
     assert.strictEqual(result.track.tempo, 123)
   })
 
+  it('should support optional parameters', () => {
+    const source = [
+      'get = (num: number, flag?: number) {',
+      '  if flag is none {',
+      '    & num * 10',
+      '  }, else {',
+      '    & num * 15',
+      '  }',
+      '}',
+      '& track {',
+      '  & part (get(1).beats) {}',
+      '  & part (get(num: 2).beats) {}',
+      '  & part (get(3, none).beats) {}',
+      '  & part (get(4, 1).beats) {}',
+      '  & part (get(5, flag: 2).beats) {}',
+      '  & part (get(flag: 3, num: 6).beats) {}',
+      '}'
+    ].join('\n')
+
+    const result = generateSource(source)
+    assert.strictEqual(result.track.parts.length, 6)
+    assert.strictEqual(result.track.parts[0].length, beats(1 * 10))
+    assert.strictEqual(result.track.parts[1].length, beats(2 * 10))
+    assert.strictEqual(result.track.parts[2].length, beats(3 * 10))
+    assert.strictEqual(result.track.parts[3].length, beats(4 * 15))
+    assert.strictEqual(result.track.parts[4].length, beats(5 * 15))
+    assert.strictEqual(result.track.parts[5].length, beats(6 * 15))
+  })
+
   it('should generate instrument routings for patterns', () => {
     const source = [
       'use "instruments" as *',
