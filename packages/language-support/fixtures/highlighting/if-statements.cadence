@@ -8,4 +8,6 @@ if mix == 0 {},
 
 if foo and bar or not baz {}
 
-if optional == none {}
+if optional is none {
+}, optional is {name: string} {
+}

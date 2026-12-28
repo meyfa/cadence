@@ -13,7 +13,8 @@ import { getFunctionExport } from './test-utils.ts'
 
 function createFunctionContext (): GlobalScope {
   const semantic: SemanticModel = {
-    getFunctionSpec: () => assert.fail('not implemented')
+    getFunctionSpec: () => assert.fail('not implemented'),
+    getCheckedType: () => assert.fail('not implemented')
   }
 
   return createGlobalScope({

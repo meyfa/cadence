@@ -1,10 +1,11 @@
 import type { ast, SourceRange } from '@meyfa/cadence-ast'
 import { FunctionFacet } from '../../type-system/base/function.ts'
 import { RecordFacet } from '../../type-system/base/record.ts'
-import { makeFacetType } from '../../type-system/factory.ts'
-import type { Facet, Type } from '../../type-system/types.ts'
+import { makeNoneType } from '../../type-system/factory.ts'
+import type { AtomicType, Type } from '../../type-system/types.ts'
 import { CompileError } from '../error.ts'
 import { checkParameters } from './parameters.ts'
+import type { Scope } from './scopes.ts'
 import { getFacet } from './type-facets.ts'
 
 export interface CheckedType {
@@ -12,100 +13,96 @@ export interface CheckedType {
   readonly result?: Type
 }
 
-export function checkType (expression: ast.Type): CheckedType {
+export function checkType (scope: Scope, expression: ast.Type): CheckedType {
   const errors: CompileError[] = []
 
-  const facetsCheck = checkFacets(expression)
-  errors.push(...facetsCheck.errors)
-  if (facetsCheck.errors.length > 0) {
+  const typesCheck = checkTypes(scope, expression)
+  errors.push(...typesCheck.errors)
+  if (typesCheck.errors.length > 0) {
     return { errors }
   }
 
-  if (facetsCheck.facets.length === 0) {
+  if (typesCheck.types.length === 0) {
     errors.push(new CompileError('Cannot combine zero types', expression.range))
     return { errors }
   }
 
-  const facets = new Map<string, Facet>()
+  let result: AtomicType = typesCheck.types[0].type
 
-  for (const { facet, range } of facetsCheck.facets) {
-    const existing = facets.get(facet.name)
-    if (existing != null) {
-      const merged = existing.merge(facet)
-      if (merged == null) {
-        errors.push(new CompileError(`Type conflict: (${existing.format()}) + (${facet.format()})`, range))
-        continue
-      }
-
-      facets.set(merged.name, merged)
+  for (const { type, range } of typesCheck.types.slice(1)) {
+    const merged = result.merge(type)
+    if (merged == null) {
+      errors.push(new CompileError(`Type conflict: (${result.format()}) + (${type.format()})`, range))
       continue
     }
 
-    facets.set(facet.name, facet)
+    result = merged
   }
 
-  const result = makeFacetType(...facets.values())
+  scope.top.semantic.types.set(expression, result)
 
   return { errors, result }
 }
 
-interface CheckedFacets {
+interface CheckedTypes {
   readonly errors: readonly CompileError[]
-  readonly facets: readonly FacetWithRange[]
+  readonly types: readonly TypeWithRange[]
 }
 
-interface FacetWithRange {
-  readonly facet: Facet
+interface TypeWithRange {
+  readonly type: AtomicType
   readonly range: SourceRange
 }
 
-function checkFacets (expression: ast.Type): CheckedFacets {
+function checkTypes (scope: Scope, expression: ast.Type): CheckedTypes {
   switch (expression.type) {
     case 'NamedType':
-      return checkNamedType(expression)
+      return checkNamedType(scope, expression)
 
     case 'FunctionType':
-      return checkFunctionType(expression)
+      return checkFunctionType(scope, expression)
 
     case 'RecordType':
-      return checkRecordType(expression)
+      return checkRecordType(scope, expression)
 
     case 'CombinedType':
-      return checkCombinedType(expression)
+      return checkCombinedType(scope, expression)
   }
 }
 
-function checkNamedType (expression: ast.NamedType): CheckedFacets {
+function checkNamedType (scope: Scope, expression: ast.NamedType): CheckedTypes {
   const errors: CompileError[] = []
-  const facets: FacetWithRange[] = []
+  const types: TypeWithRange[] = []
 
   if (expression.generics.length > 1) {
     errors.push(new CompileError('Types can have at most one generic', expression.range))
-    return { errors, facets }
+    return { errors, types }
   }
 
   const generic = expression.generics.at(0)?.name
-  const facet = getFacet(expression.name.name, generic)
+  const type = expression.name.name === 'none' && generic == null
+    ? makeNoneType()
+    : getFacet(expression.name.name, generic)?.type()
 
-  if (facet == null) {
+  if (type == null) {
     const typeName = generic != null ? `${expression.name.name}.${generic}` : expression.name.name
     errors.push(new CompileError(`Unknown type "${typeName}"`, expression.range))
-    return { errors, facets }
+    return { errors, types }
   }
 
-  facets.push({ facet, range: expression.range })
+  types.push({ type, range: expression.range })
 
-  return { errors, facets }
+  return { errors, types }
 }
 
-function checkFunctionType (expression: ast.FunctionType): CheckedFacets {
+function checkFunctionType (scope: Scope, expression: ast.FunctionType): CheckedTypes {
   const errors: CompileError[] = []
-  const facets: FacetWithRange[] = []
+  const types: TypeWithRange[] = []
 
-  const parameterCheck = checkParameters(expression.parameters)
+  const parameterCheck = checkParameters(scope, expression.parameters)
   errors.push(...parameterCheck.errors)
 
-  const returnTypeCheck = checkType(expression.returnType)
+  const returnTypeCheck = checkType(scope, expression.returnType)
   errors.push(...returnTypeCheck.errors)
 
   const capabilityAnnotations = new Set<string>()
@@ -125,7 +122,7 @@ function checkFunctionType (expression: ast.FunctionType): CheckedFacets {
   }
 
   if (parameterCheck.errors.length > 0 || returnTypeCheck.result == null) {
-    return { errors, facets }
+    return { errors, types }
   }
 
   const facet = FunctionFacet.with({
@@ -136,19 +133,19 @@ function checkFunctionType (expression: ast.FunctionType): CheckedFacets {
     }
   })
 
-  facets.push({ facet, range: expression.range })
+  types.push({ type: facet.type(), range: expression.range })
 
-  return { errors, facets }
+  return { errors, types }
 }
 
-function checkRecordType (expression: ast.RecordType): CheckedFacets {
+function checkRecordType (scope: Scope, expression: ast.RecordType): CheckedTypes {
   const errors: CompileError[] = []
-  const facets: FacetWithRange[] = []
+  const types: TypeWithRange[] = []
 
   const properties: Record<string, Type> = Object.create(null)
 
   for (const property of expression.properties) {
-    const propertyCheck = checkType(property.propertyType)
+    const propertyCheck = checkType(scope, property.propertyType)
     errors.push(...propertyCheck.errors)
 
     if (propertyCheck.result == null) {
@@ -164,20 +161,20 @@ function checkRecordType (expression: ast.RecordType): CheckedFacets {
   }
 
   const facet = RecordFacet.with(properties)
-  facets.push({ facet, range: expression.range })
+  types.push({ type: facet.type(), range: expression.range })
 
-  return { errors, facets }
+  return { errors, types }
 }
 
-function checkCombinedType (expression: ast.CombinedType): CheckedFacets {
+function checkCombinedType (scope: Scope, expression: ast.CombinedType): CheckedTypes {
   const errors: CompileError[] = []
-  const facets: FacetWithRange[] = []
+  const types: TypeWithRange[] = []
 
   for (const child of expression.children) {
-    const childCheck = checkFacets(child)
+    const childCheck = checkTypes(scope, child)
     errors.push(...childCheck.errors)
-    facets.push(...childCheck.facets)
+    types.push(...childCheck.types)
   }
 
-  return { errors, facets }
+  return { errors, types }
 }

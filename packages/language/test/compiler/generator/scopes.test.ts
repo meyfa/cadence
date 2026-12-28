@@ -22,7 +22,8 @@ const db = (value: number) => value as Numeric<'db'>
 
 describe('compiler/generator/scopes.ts', () => {
   const semantic: SemanticModel = {
-    getFunctionSpec: () => assert.fail('not implemented')
+    getFunctionSpec: () => assert.fail('not implemented'),
+    getCheckedType: () => assert.fail('not implemented')
   }
 
   describe('createGlobalScope()', () => {

@@ -11,6 +11,7 @@ import { checkVoice } from './blocks/voice.ts'
 import { checkBinaryExpression } from './operations/binary-expression.ts'
 import { checkCall } from './operations/call.ts'
 import { checkPropertyAccess } from './operations/property-access.ts'
+import { checkTypeCheckExpression } from './operations/type-check-expression.ts'
 import { checkUnaryExpression } from './operations/unary-expression.ts'
 import { checkBoolean } from './primitives/boolean.ts'
 import { checkCurve } from './primitives/curve.ts'
@@ -63,6 +64,8 @@ export function checkExpression (scope: Scope, expression: ast.Expression): Chec
       return checkUnaryExpression(scope, expression)
     case 'BinaryExpression':
       return checkBinaryExpression(scope, expression)
+    case 'TypeCheckExpression':
+      return checkTypeCheckExpression(scope, expression)
     case 'PropertyAccess':
       return checkPropertyAccess(scope, expression)
     case 'Call':

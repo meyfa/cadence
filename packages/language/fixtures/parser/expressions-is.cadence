@@ -1,0 +1,8 @@
+foo = none
+
+is_none = foo is none
+is_none2 = foo is none + none
+is_facets = foo is instrument + {name: string}
+
+if foo is {a: string} {
+}

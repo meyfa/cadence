@@ -64,6 +64,7 @@ Unit[@dynamicPrecedence=1] {
   unaryPlusMinus @right,
   unaryNot @right,
   multiply @left,
+  typePlus @left,
   plus @left,
   comparison @left,
   conjunction @left,
@@ -152,7 +153,7 @@ parameter {
 }
 
 Type {
-  atomicType ("+" atomicType)*
+  atomicType (!typePlus "+" atomicType)*
 }
 
 atomicType {
@@ -160,7 +161,7 @@ atomicType {
 }
 
 NamedType {
-  word ("." word)*
+  (word | kw<"none">) ("." word)*
 }
 
 FunctionType {
@@ -243,7 +244,7 @@ primary {
 }
 
 expression {
-  AccessOrCall | UnaryExpression | BinaryExpression
+  AccessOrCall | UnaryExpression | BinaryExpression | TypeCheckExpression
 }
 
 AccessOrCall {
@@ -278,6 +279,10 @@ BinaryExpression {
   (expression !comparison "<=" expression) |
   (expression !conjunction kw<"and"> expression) |
   (expression !disjunction kw<"or"> expression)
+}
+
+TypeCheckExpression {
+  (expression kw<"is"> Type)
 }
 
 Function {

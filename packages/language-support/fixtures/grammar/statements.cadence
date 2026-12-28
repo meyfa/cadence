@@ -17,3 +17,5 @@ fn = (x: number, y: number) {
 z = fn(16, 8)
 
 empty = none
+empty_is_none = empty is none
+empty_is_none2 = empty is none + none

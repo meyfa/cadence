@@ -22,7 +22,8 @@ const DEFAULT_TEMPO = 120 as Numeric<'bpm'>
 
 function createFunctionContext (): GlobalScope {
   const semantic: SemanticModel = {
-    getFunctionSpec: () => assert.fail('not implemented')
+    getFunctionSpec: () => assert.fail('not implemented'),
+    getCheckedType: () => assert.fail('not implemented')
   }
 
   return createGlobalScope({

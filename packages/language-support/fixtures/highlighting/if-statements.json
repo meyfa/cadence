@@ -52,8 +52,18 @@
   {"from": 138, "to": 139, "text": "}", "classes": ["brace"]},
   {"from": 141, "to": 143, "text": "if", "classes": ["keyword"]},
   {"from": 144, "to": 152, "text": "optional", "classes": ["variable"]},
-  {"from": 153, "to": 155, "text": "==", "classes": ["operator"]},
+  {"from": 153, "to": 155, "text": "is", "classes": ["keyword"]},
   {"from": 156, "to": 160, "text": "none", "classes": ["keyword"]},
   {"from": 161, "to": 162, "text": "{", "classes": ["brace"]},
-  {"from": 162, "to": 163, "text": "}", "classes": ["brace"]}
+  {"from": 163, "to": 164, "text": "}", "classes": ["brace"]},
+  {"from": 164, "to": 165, "text": ",", "classes": ["separator"]},
+  {"from": 166, "to": 174, "text": "optional", "classes": ["variable"]},
+  {"from": 175, "to": 177, "text": "is", "classes": ["keyword"]},
+  {"from": 178, "to": 179, "text": "{", "classes": ["brace"]},
+  {"from": 179, "to": 183, "text": "name", "classes": ["definition-variable"]},
+  {"from": 183, "to": 184, "text": ":", "classes": ["separator"]},
+  {"from": 185, "to": 191, "text": "string", "classes": ["type"]},
+  {"from": 191, "to": 192, "text": "}", "classes": ["brace"]},
+  {"from": 193, "to": 194, "text": "{", "classes": ["brace"]},
+  {"from": 195, "to": 196, "text": "}", "classes": ["brace"]}
 ]

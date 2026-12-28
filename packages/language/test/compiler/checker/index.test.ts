@@ -3,8 +3,8 @@ import { ast, getEmptySourceRange } from '@meyfa/cadence-ast'
 import { createFixtureTests, fromLineComment } from '@meyfa/cadence-snapshot-testing'
 import assert from 'node:assert'
 import { describe, it } from 'node:test'
-import { check } from '../../../src/compiler/checker/index.ts'
 import { checkExpression } from '../../../src/compiler/checker/expressions/index.ts'
+import { check } from '../../../src/compiler/checker/index.ts'
 import { createGlobalScope, createLocalScope } from '../../../src/compiler/checker/scopes.ts'
 import { checkStatement } from '../../../src/compiler/checker/statements.ts'
 import { CompileError } from '../../../src/compiler/error.ts'
@@ -13,6 +13,7 @@ import { parse } from '../../../src/parser/parser.ts'
 import { FunctionFacet } from '../../../src/type-system/base/function.ts'
 import { NumberFacet } from '../../../src/type-system/base/number.ts'
 import { RecordFacet } from '../../../src/type-system/base/record.ts'
+import { StringFacet } from '../../../src/type-system/base/string.ts'
 import { InstrumentFacet } from '../../../src/type-system/domain/instrument.ts'
 import { makeFacetType, makeNoneType, makeUnionType } from '../../../src/type-system/factory.ts'
 import { makeSchema } from '../../../src/type-system/schema.ts'
@@ -239,6 +240,35 @@ describe('compiler/checker/index.ts', async () => {
         'foo = my_function(440.hz)',
         'bar = my_function(440.hz, 2)',
         'baz = my_function(440.hz, 2, "hello")'
+      ].join('\n')
+
+      assertValid(source)
+    })
+
+    it('should accept function definitions with none-typed parameters', () => {
+      const source = [
+        'func0 = (param0: none) {',
+        '  & param0',
+        '}',
+        '',
+        'foo = func0(none)'
+      ].join('\n')
+
+      assertValid(source)
+    })
+
+    it('should support the named none type in composite type expressions', () => {
+      const source = [
+        'none_function = (param: none) {',
+        '  & param',
+        '}',
+        '',
+        'composite_function = (param: none + none) {',
+        '  & param',
+        '}',
+        '',
+        'result0 = none_function(none)',
+        'result1 = composite_function(none)'
       ].join('\n')
 
       assertValid(source)
@@ -1306,19 +1336,45 @@ describe('compiler/checker/index.ts', async () => {
       ])
     })
 
+    it('should report when a type check is already known to be true', () => {
+      const source = [
+        'value = { @a = "a" @b = "b" }',
+        'result = value is {a: string}',
+        'same_value = value is {a: string, b: string}'
+      ].join('\n')
+
+      assertErrorMessages(source, [
+        'This expression is always true: Type {a: string} is a supertype of the value type {a: string, b: string}',
+        'This expression is always true: Type {a: string, b: string} is a supertype of the value type {a: string, b: string}'
+      ])
+    })
+
+    it('should reject type checks that can never be true', () => {
+      const source = [
+        'value = "a"',
+        'result = value is {a: string}'
+      ].join('\n')
+
+      assertErrorMessages(source, [
+        'This expression can never be true: Type {a: string} is not a subtype of the value type string'
+      ])
+    })
+
     it('should reject invalid composite types', () => {
       const source = [
         'func0 = (p: number + number.hz) { & p }',
         'func1 = (p: number.db + number.hz) { & p }',
         'func2 = (p: ((a: number): number) + ((b: number): number)) { & p }',
-        'func3 = (p: {a: number.hz} + {a: number.db}) { & p }'
+        'func3 = (p: {a: number.hz} + {a: number.db}) { & p }',
+        'func4 = (p: none + number) { & p }'
       ].join('\n')
 
       assertErrorMessages(source, [
         'Type conflict: (number) + (number.hz)',
         'Type conflict: (number.db) + (number.hz)',
         'Type conflict: ((a: number): number) + ((b: number): number)',
-        'Type conflict: ({a: number.hz}) + ({a: number.db})'
+        'Type conflict: ({a: number.hz}) + ({a: number.db})',
+        'Type conflict: (none) + (number)'
       ])
     })
 
@@ -1496,6 +1552,102 @@ describe('compiler/checker/index.ts', async () => {
     const resolve = (name: string, type: Type) => {
       return { name, type, definite: true }
     }
+
+    const namedType = (name: string): ast.NamedType => ast.make('NamedType', range, {
+      name: identifier(name),
+      generics: []
+    })
+
+    const recordType = (propertyName: string, propertyType: ast.Type): ast.RecordType => ast.make('RecordType', range, {
+      properties: [ast.make('RecordTypeProperty', range, {
+        name: identifier(propertyName),
+        propertyType
+      })]
+    })
+
+    const emptyRecordType = (): ast.RecordType => ast.make('RecordType', range, {
+      properties: []
+    })
+
+    it('should accept type checks matching one member of a union', () => {
+      const valueType = makeUnionType(
+        RecordFacet.with({
+          a: StringFacet.type(),
+          b: StringFacet.type()
+        }).type(),
+        StringFacet.type()
+      )
+      const scope = createLocalScope(createGlobalScope(new Map([
+        ['item', resolve('item', valueType)]
+      ])))
+      const expression = ast.make('TypeCheckExpression', range, {
+        left: identifier('item'),
+        right: recordType('a', namedType('string'))
+      })
+
+      const result = checkExpression(scope, expression)
+
+      assert.deepStrictEqual(result.errors, [])
+      assert.strictEqual(result.result?.format(), 'boolean')
+    })
+
+    it('should accept type checks against an empty record type when one union member is a record', () => {
+      const valueType = makeUnionType(
+        RecordFacet.with({ a: StringFacet.type() }).type(),
+        makeNoneType()
+      )
+      const scope = createLocalScope(createGlobalScope(new Map([
+        ['item', resolve('item', valueType)]
+      ])))
+      const expression = ast.make('TypeCheckExpression', range, {
+        left: identifier('item'),
+        right: emptyRecordType()
+      })
+
+      const result = checkExpression(scope, expression)
+
+      assert.deepStrictEqual(result.errors, [])
+      assert.strictEqual(result.result?.format(), 'boolean')
+    })
+
+    it('should report union type checks already known to be true', () => {
+      const broadRecordType = RecordFacet.with({ a: StringFacet.type() }).type()
+      const narrowRecordType = RecordFacet.with({
+        a: StringFacet.type(),
+        b: StringFacet.type()
+      }).type()
+      const scope = createLocalScope(createGlobalScope(new Map([
+        ['item', resolve('item', makeUnionType(broadRecordType, narrowRecordType))]
+      ])))
+      const expression = ast.make('TypeCheckExpression', range, {
+        left: identifier('item'),
+        right: recordType('a', namedType('string'))
+      })
+
+      const result = checkExpression(scope, expression)
+
+      assert.deepStrictEqual(
+        result.errors.map((error) => error.message),
+        ['This expression is always true: Type {a: string} is a supertype of the value type ({a: string} | {a: string, b: string})']
+      )
+    })
+
+    it('should reject union type checks with no matching member', () => {
+      const scope = createLocalScope(createGlobalScope(new Map([
+        ['item', resolve('item', makeUnionType(StringFacet.type(), makeNoneType()))]
+      ])))
+      const expression = ast.make('TypeCheckExpression', range, {
+        left: identifier('item'),
+        right: recordType('a', namedType('string'))
+      })
+
+      const result = checkExpression(scope, expression)
+
+      assert.deepStrictEqual(
+        result.errors.map((error) => error.message),
+        ['This expression can never be true: Type {a: string} is not a subtype of the value type (string | none)']
+      )
+    })
 
     it('should lift property access over all union members', () => {
       const valueType = makeUnionType(

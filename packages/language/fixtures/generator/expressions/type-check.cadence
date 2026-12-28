@@ -1,0 +1,23 @@
+// test:get_property ["track", "parts"]
+
+get_string_or_none = (x: number) {
+  if x == 0 {
+    & none
+  }, else {
+    & ""
+  }
+}
+
+& track {
+  if get_string_or_none(0) is none {
+    & part (4.beats) {}
+  }, else {
+    & part (8.beats) {}
+  }
+
+  if get_string_or_none(1) is none {
+    & part (16.beats) {}
+  }, else {
+    & part (32.beats) {}
+  }
+}
