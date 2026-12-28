@@ -251,7 +251,28 @@ describe('compiler/checker/index.ts', async () => {
         '  & param0',
         '}',
         '',
-        'foo = func0(none)'
+        'func1 = (param0: number | none) {',
+        '  & param0',
+        '}',
+        '',
+        'foo = func0(none)',
+        'bar = func1(42)',
+        'baz = func1(none)'
+      ].join('\n')
+
+      assertValid(source)
+    })
+
+    it('should support passing none to optional parameters', () => {
+      const source = [
+        'my_function = (param0: number, param1?: number, param2?: number) {',
+        '  & param0',
+        '}',
+        '',
+        'foo = my_function(1)',
+        'bar = my_function(1, none)',
+        'baz = my_function(1, none, none)',
+        'qux = my_function(1, none, 42)'
       ].join('\n')
 
       assertValid(source)
@@ -269,6 +290,14 @@ describe('compiler/checker/index.ts', async () => {
         '',
         'result0 = none_function(none)',
         'result1 = composite_function(none)'
+      ].join('\n')
+
+      assertValid(source)
+    })
+
+    it('should distribute combined types over unions', () => {
+      const source = [
+        'func = (p: (instrument | bus) + {name: string}) { & p }'
       ].join('\n')
 
       assertValid(source)
@@ -1370,11 +1399,25 @@ describe('compiler/checker/index.ts', async () => {
       ].join('\n')
 
       assertErrorMessages(source, [
-        'Type conflict: (number) + (number.hz)',
-        'Type conflict: (number.db) + (number.hz)',
-        'Type conflict: ((a: number): number) + ((b: number): number)',
-        'Type conflict: ({a: number.hz}) + ({a: number.db})',
-        'Type conflict: (none) + (number)'
+        'Type conflict: number + number.hz',
+        'Type conflict: number.db + number.hz',
+        'Type conflict: (a: number): number + (b: number): number',
+        'Type conflict: {a: number.hz} + {a: number.db}',
+        'Type conflict: none + number'
+      ])
+    })
+
+    it('should reject invalid distributed types', () => {
+      const source = [
+        'func0 = (p: (number | none) + number) { & p }',
+        'func1 = (p: (number | string) + number.hz) { & p }',
+        'func2 = (p: {a: number} + ({a: number.hz} | {a: number.db})) { & p }'
+      ].join('\n')
+
+      assertErrorMessages(source, [
+        'Type conflict: (number | none) + number',
+        'Type conflict: (number | string) + number.hz',
+        'Type conflict: {a: number} + ({a: number.hz} | {a: number.db})'
       ])
     })
 

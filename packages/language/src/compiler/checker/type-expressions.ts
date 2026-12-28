@@ -2,6 +2,7 @@ import type { ast, SourceRange } from '@meyfa/cadence-ast'
 import { FunctionFacet } from '../../type-system/base/function.ts'
 import { RecordFacet } from '../../type-system/base/record.ts'
 import { makeNoneType } from '../../type-system/factory.ts'
+import { computeTypeUnion, getPossibleTypeAtoms } from '../../type-system/transforms.ts'
 import type { AtomicType, Type } from '../../type-system/types.ts'
 import { CompileError } from '../error.ts'
 import { checkParameters } from './parameters.ts'
@@ -27,16 +28,20 @@ export function checkType (scope: Scope, expression: ast.Type): CheckedType {
     return { errors }
   }
 
-  let result: AtomicType = typesCheck.types[0].type
+  let result = typesCheck.types[0].type
 
   for (const { type, range } of typesCheck.types.slice(1)) {
-    const merged = result.merge(type)
-    if (merged == null) {
-      errors.push(new CompileError(`Type conflict: (${result.format()}) + (${type.format()})`, range))
+    const merge = mergeCombinedTypes(result, type)
+    if (merge.result == null) {
+      errors.push(new CompileError(`Type conflict: ${result.format()} + ${type.format()}`, range))
       continue
     }
 
-    result = merged
+    if (merge.conflict) {
+      errors.push(new CompileError(`Type conflict: ${result.format()} + ${type.format()}`, range))
+    }
+
+    result = merge.result
   }
 
   scope.top.semantic.types.set(expression, result)
@@ -50,8 +55,34 @@ interface CheckedTypes {
 }
 
 interface TypeWithRange {
-  readonly type: AtomicType
+  readonly type: Type
   readonly range: SourceRange
+}
+
+interface CombinedTypesMerge {
+  readonly result?: Type
+  readonly conflict: boolean
+}
+
+function mergeCombinedTypes (left: Type, right: Type): CombinedTypesMerge {
+  const mergedTypes: AtomicType[] = []
+  let conflict = false
+
+  for (const leftAtom of getPossibleTypeAtoms(left)) {
+    for (const rightAtom of getPossibleTypeAtoms(right)) {
+      const merged = leftAtom.merge(rightAtom)
+      if (merged == null) {
+        conflict = true
+        continue
+      }
+      mergedTypes.push(merged)
+    }
+  }
+
+  return {
+    result: mergedTypes.length === 0 ? undefined : computeTypeUnion(mergedTypes),
+    conflict
+  }
 }
 
 function checkTypes (scope: Scope, expression: ast.Type): CheckedTypes {
@@ -67,6 +98,9 @@ function checkTypes (scope: Scope, expression: ast.Type): CheckedTypes {
 
     case 'CombinedType':
       return checkCombinedType(scope, expression)
+
+    case 'UnionType':
+      return checkUnionType(scope, expression)
   }
 }
 
@@ -175,6 +209,29 @@ function checkCombinedType (scope: Scope, expression: ast.CombinedType): Checked
     errors.push(...childCheck.errors)
     types.push(...childCheck.types)
   }
+
+  return { errors, types }
+}
+
+function checkUnionType (scope: Scope, expression: ast.UnionType): CheckedTypes {
+  const errors: CompileError[] = []
+  const members: Type[] = []
+
+  for (const child of expression.children) {
+    const childCheck = checkType(scope, child)
+    errors.push(...childCheck.errors)
+    if (childCheck.result != null) {
+      members.push(childCheck.result)
+    }
+  }
+
+  const types: TypeWithRange[] = []
+
+  if (errors.length > 0 || members.length === 0) {
+    return { errors, types }
+  }
+
+  types.push({ type: computeTypeUnion(members), range: expression.range })
 
   return { errors, types }
 }
