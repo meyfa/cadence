@@ -19,13 +19,13 @@
                 "value": "x",
                 "arguments": [],
                 "type": "Step",
-                "range": {"offset": 7, "line": 1, "column": 8, "length": 1, "filePath": "pattern-serial.cadence"}
+                "range": {"offset": 7, "length": 1, "line": 1, "column": 8, "filePath": "pattern-serial.cadence"}
               },
               {
                 "value": "x",
                 "arguments": [],
                 "type": "Step",
-                "range": {"offset": 8, "line": 1, "column": 9, "length": 1, "filePath": "pattern-serial.cadence"}
+                "range": {"offset": 8, "length": 1, "line": 1, "column": 9, "filePath": "pattern-serial.cadence"}
               },
               {
                 "value": "-",
@@ -54,7 +54,7 @@
                 "value": "G4",
                 "arguments": [],
                 "type": "Step",
-                "range": {"offset": 17, "line": 1, "column": 18, "length": 2, "filePath": "pattern-serial.cadence"}
+                "range": {"offset": 17, "length": 2, "line": 1, "column": 18, "filePath": "pattern-serial.cadence"}
               }
             ],
             "type": "Pattern",

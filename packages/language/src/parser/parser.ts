@@ -1,5 +1,5 @@
 import type { SourceRange } from '@meyfa/cadence-ast'
-import { ast, combineSourceRanges, getSourceRange } from '@meyfa/cadence-ast'
+import { ast, combineSourceRanges, getSourceRange, sliceSourceRange } from '@meyfa/cadence-ast'
 import { isStepValue } from '@meyfa/cadence-core'
 import * as p from 'peberminta'
 import type { Token } from '../lexer/types.ts'
@@ -88,14 +88,8 @@ function splitStepsFromWordToken (text: string, tokenRange: SourceRange): readon
   while (offset < text.length) {
     const match = /^(?:x|[a-gA-G][#b]?(?:[0-9]|10))/.exec(text.slice(offset))
 
-    const stepValue = match != null ? match[0] : text[offset]
-    const stepRange: SourceRange = {
-      offset: tokenRange.offset + offset,
-      line: tokenRange.line,
-      column: tokenRange.column + offset,
-      length: stepValue.length,
-      filePath: tokenRange.filePath
-    }
+    const stepValue = match?.[0] ?? text[offset]
+    const stepRange = sliceSourceRange(tokenRange, offset, stepValue.length)
 
     if (!isStepValue(stepValue)) {
       throw new ParseError(`Invalid step value in pattern: "${stepValue}"`, stepRange)

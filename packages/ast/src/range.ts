@@ -50,3 +50,15 @@ export function areSourceRangesEqual (a: SourceRange, b: SourceRange): boolean {
     a.column === b.column &&
     a.filePath === b.filePath
 }
+
+export function sliceSourceRange (range: SourceRange, relativeOffset: number, length: number): SourceRange {
+  const { filePath } = range
+
+  return {
+    offset: range.offset + relativeOffset,
+    length,
+    line: range.line,
+    column: range.column + relativeOffset,
+    ...(filePath == null ? {} : { filePath })
+  }
+}

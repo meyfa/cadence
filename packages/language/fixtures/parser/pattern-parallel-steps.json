@@ -48,7 +48,7 @@
                 "value": "E4",
                 "arguments": [],
                 "type": "Step",
-                "range": {"offset": 26, "line": 1, "column": 27, "length": 2, "filePath": "pattern-parallel-steps.cadence"}
+                "range": {"offset": 26, "length": 2, "line": 1, "column": 27, "filePath": "pattern-parallel-steps.cadence"}
               }
             ],
             "type": "Pattern",
