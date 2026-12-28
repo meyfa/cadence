@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['test/**/*.spec.ts?(x)'],
-    setupFiles: ['./test/setup-dom.ts']
+    setupFiles: ['./test/setup-dom.ts'],
+    pool: 'vmThreads'
   }
 })
