@@ -19,7 +19,7 @@
                 "value": "C4",
                 "arguments": [],
                 "type": "Step",
-                "range": {"offset": 11, "line": 1, "column": 12, "length": 2, "filePath": "pattern-interpolations.cadence"}
+                "range": {"offset": 11, "length": 2, "line": 1, "column": 12, "filePath": "pattern-interpolations.cadence"}
               },
               {
                 "value": "-",
