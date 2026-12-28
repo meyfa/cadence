@@ -1,5 +1,5 @@
 {
-  "text": "world = \"World\"\n\nmy_record = {\n  @foo = \"Hello, {world}!\"\n}\n\nif my_record.foo == \"Hello, World!\" {\n  ok = true\n}, else {\n  ok = false\n}\n\nfn = (x: number, y: number) {\n  & x * y\n}\n\nz = fn(16, 8)\n\nempty = none\n",
+  "text": "world = \"World\"\n\nmy_record = {\n  @foo = \"Hello, {world}!\"\n}\n\nif my_record.foo == \"Hello, World!\" {\n  ok = true\n}, else {\n  ok = false\n}\n\nfn = (x: number, y: number) {\n  & x * y\n}\n\nz = fn(16, 8)\n\nempty = none\nempty_is_none = empty is none\nempty_is_none2 = empty is none + none\n",
   "type": "Program",
   "children": [
     {
@@ -530,6 +530,132 @@
                   "text": "none",
                   "type": "keyword",
                   "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "empty_is_none = empty is none",
+      "type": "Assignment",
+      "children": [
+        {
+          "text": "empty_is_none",
+          "type": "VariableDefinition",
+          "children": []
+        },
+        {
+          "text": "=",
+          "type": "=",
+          "children": []
+        },
+        {
+          "text": "empty is none",
+          "type": "TypeCheckExpression",
+          "children": [
+            {
+              "text": "empty",
+              "type": "AccessOrCall",
+              "children": [
+                {
+                  "text": "empty",
+                  "type": "VariableName",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "text": "is",
+              "type": "keyword",
+              "children": []
+            },
+            {
+              "text": "none",
+              "type": "Type",
+              "children": [
+                {
+                  "text": "none",
+                  "type": "NamedType",
+                  "children": [
+                    {
+                      "text": "none",
+                      "type": "keyword",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "empty_is_none2 = empty is none + none",
+      "type": "Assignment",
+      "children": [
+        {
+          "text": "empty_is_none2",
+          "type": "VariableDefinition",
+          "children": []
+        },
+        {
+          "text": "=",
+          "type": "=",
+          "children": []
+        },
+        {
+          "text": "empty is none + none",
+          "type": "TypeCheckExpression",
+          "children": [
+            {
+              "text": "empty",
+              "type": "AccessOrCall",
+              "children": [
+                {
+                  "text": "empty",
+                  "type": "VariableName",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "text": "is",
+              "type": "keyword",
+              "children": []
+            },
+            {
+              "text": "none + none",
+              "type": "Type",
+              "children": [
+                {
+                  "text": "none",
+                  "type": "NamedType",
+                  "children": [
+                    {
+                      "text": "none",
+                      "type": "keyword",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "text": "+",
+                  "type": "+",
+                  "children": []
+                },
+                {
+                  "text": "none",
+                  "type": "NamedType",
+                  "children": [
+                    {
+                      "text": "none",
+                      "type": "keyword",
+                      "children": []
+                    }
+                  ]
                 }
               ]
             }

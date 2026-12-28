@@ -40,11 +40,7 @@ const stringContent_: Parser<string> = p.token((t) => {
 })
 
 const stringEscape_: Parser<string> = p.token((t) => {
-  if (t.name !== 'stringEscape') {
-    return undefined
-  }
-
-  return parseStringEscape(t.text)
+  return t.name === 'stringEscape' ? parseStringEscape(t.text) : undefined
 })
 
 const stringInterpolation_: Parser<ast.Expression> = p.abc(
@@ -322,10 +318,7 @@ const recordTypeProperty_: Parser<ast.RecordTypeProperty> = p.abc(
 
 const recordType_: Parser<ast.RecordType> = p.abc(
   literal('{'),
-  p.sepBy(
-    recordTypeProperty_,
-    literal(',')
-  ),
+  p.sepBy(recordTypeProperty_, literal(',')),
   expectLiteral('}'),
   (_l, properties, _r) => {
     return ast.make('RecordType', combineSourceRanges(_l, _r), { properties })
@@ -362,10 +355,7 @@ const type_: Parser<ast.Type> = p.leftAssoc2(
 const parameter_: Parser<ast.Parameter> = p.abc(
   combine2(
     identifier_,
-    p.option(
-      literal('?'),
-      undefined
-    )
+    p.option(literal('?'), undefined)
   ),
   literal(':'),
   type_,
@@ -383,10 +373,7 @@ type ParameterList = readonly [Token, readonly ast.Parameter[], Token]
 
 const parameterList_: Parser<ParameterList> = combine3(
   literal('('),
-  p.sepBy(
-    parameter_,
-    literal(',')
-  ),
+  p.sepBy(parameter_, literal(',')),
   literal(')')
 )
 
@@ -534,9 +521,20 @@ const comparisonExpression_ = makeBinaryExpression(
   additiveExpression_
 )
 
+const typeCheckExpression_: Parser<ast.Expression> = p.leftAssoc2(
+  comparisonExpression_,
+  p.map(
+    keyword('is'),
+    () => (left: ast.Expression, right: ast.Type) => {
+      return ast.make('TypeCheckExpression', combineSourceRanges(left, right), { left, right })
+    }
+  ),
+  type_
+)
+
 const conjunctionExpression_ = makeBinaryExpression(
   keyword('and'),
-  comparisonExpression_
+  typeCheckExpression_
 )
 
 const disjunctionExpression_ = makeBinaryExpression(

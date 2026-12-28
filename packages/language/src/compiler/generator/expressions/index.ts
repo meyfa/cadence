@@ -11,6 +11,7 @@ import { generateVoice } from './blocks/voice.ts'
 import { generateBinaryExpression } from './operations/binary-expression.ts'
 import { generateCall } from './operations/call.ts'
 import { generatePropertyAccess } from './operations/property-access.ts'
+import { generateTypeCheckExpression } from './operations/type-check-expression.ts'
 import { generateUnaryExpression } from './operations/unary-expression.ts'
 import { generateBoolean } from './primitives/boolean.ts'
 import { generateCurve } from './primitives/curve.ts'
@@ -66,6 +67,8 @@ export function resolve (scope: Scope, expression: ast.Expression): Value {
       return generateUnaryExpression(scope, expression)
     case 'BinaryExpression':
       return generateBinaryExpression(scope, expression)
+    case 'TypeCheckExpression':
+      return generateTypeCheckExpression(scope, expression)
     case 'PropertyAccess':
       return generatePropertyAccess(scope, expression)
     case 'Call':

@@ -4,6 +4,7 @@ import type { Result } from '../../result/result.ts'
 import type { FunctionSpec } from '../../type-system/base/function.ts'
 import { MixerFacet } from '../../type-system/domain/mixer.ts'
 import { TrackFacet } from '../../type-system/domain/track.ts'
+import type { Type } from '../../type-system/types.ts'
 import { nonNull } from '../assert.ts'
 import { globalBuiltins } from '../builtins/global.ts'
 import { CompileError } from '../error.ts'
@@ -17,6 +18,7 @@ import { checkStatement } from './statements.ts'
 
 export interface SemanticModel {
   readonly getFunctionSpec: (expression: ast.Function) => FunctionSpec
+  readonly getCheckedType: (expression: ast.Type) => Type
 }
 
 export interface CheckedProgram {
@@ -75,7 +77,8 @@ export function check (program: ast.Program): CheckResult {
   }
 
   const semantic: SemanticModel = {
-    getFunctionSpec: (expression) => nonNull(scope.top.semantic.functions.get(expression))
+    getFunctionSpec: (expression) => nonNull(scope.top.semantic.functions.get(expression)),
+    getCheckedType: (expression) => nonNull(scope.top.semantic.types.get(expression))
   }
 
   return success({ ast: program, semantic })

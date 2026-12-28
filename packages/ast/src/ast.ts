@@ -38,6 +38,7 @@ export interface NodeByType {
   // Value Expressions
   UnaryExpression: UnaryExpression
   BinaryExpression: BinaryExpression
+  TypeCheckExpression: TypeCheckExpression
   PropertyAccess: PropertyAccess
   Call: Call
   Argument: Argument
@@ -94,6 +95,7 @@ export type Expression =
   Value |
   UnaryExpression |
   BinaryExpression |
+  TypeCheckExpression |
   PropertyAccess |
   Call
 
@@ -199,6 +201,12 @@ export interface BinaryExpression extends ASTNode {
   readonly operator: BinaryOperator
   readonly left: Expression
   readonly right: Expression
+}
+
+export interface TypeCheckExpression extends ASTNode {
+  readonly type: 'TypeCheckExpression'
+  readonly left: Expression
+  readonly right: Type
 }
 
 export interface PropertyAccess extends ASTNode {

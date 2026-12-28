@@ -39,7 +39,7 @@ export function checkFunction (scope: Scope, expression: ast.Function): Checked<
   // The act of constructing a function does not in itself require any capabilities.
   const capabilities = noCapabilities
 
-  const parameterCheck = checkParameters(expression.parameters)
+  const parameterCheck = checkParameters(scope, expression.parameters)
   errors.push(...parameterCheck.errors)
   if (parameterCheck.errors.length > 0) {
     // If the parameters are invalid, it makes no sense to continue checking the function body,

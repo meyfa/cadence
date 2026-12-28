@@ -16,7 +16,8 @@ import type { Facet, FacetValue, Value } from '../../../src/type-system/types.ts
 
 function createFunctionContext (): GlobalScope {
   const semantic: SemanticModel = {
-    getFunctionSpec: () => assert.fail('not implemented')
+    getFunctionSpec: () => assert.fail('not implemented'),
+    getCheckedType: () => assert.fail('not implemented')
   }
 
   return createGlobalScope({

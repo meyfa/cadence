@@ -2,6 +2,7 @@ export const keywords = Object.freeze([
   'none',
   'true',
   'false',
+  'is',
   'and',
   'or',
   'not',

@@ -2,7 +2,7 @@ import type { ast } from '@meyfa/cadence-ast'
 import type { Schema, SchemaItem } from '../../type-system/schema.ts'
 import { makeSchema } from '../../type-system/schema.ts'
 import { CompileError } from '../error.ts'
-import type { Binding } from './scopes.ts'
+import type { Binding, Scope } from './scopes.ts'
 import { checkType } from './type-expressions.ts'
 
 export interface CheckedParameters {
@@ -11,14 +11,14 @@ export interface CheckedParameters {
   readonly bindings: ReadonlyMap<string, Binding>
 }
 
-export function checkParameters (expressions: readonly ast.Parameter[]): CheckedParameters {
+export function checkParameters (scope: Scope, expressions: readonly ast.Parameter[]): CheckedParameters {
   const errors: CompileError[] = []
 
   const items: SchemaItem[] = []
   const bindings = new Map<string, Binding>()
 
   for (const parameter of expressions) {
-    const parameterCheck = checkType(parameter.parameterType)
+    const parameterCheck = checkType(scope, parameter.parameterType)
     errors.push(...parameterCheck.errors)
 
     if (parameterCheck.result == null) {

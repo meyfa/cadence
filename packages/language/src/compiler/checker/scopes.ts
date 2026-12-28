@@ -12,6 +12,7 @@ export interface Scope {
 export interface GlobalScope extends Scope {
   readonly semantic: {
     readonly functions: Map<ast.Function, FunctionSpec>
+    readonly types: Map<ast.Type, Type>
   }
 }
 
@@ -41,7 +42,8 @@ export function createGlobalScope (initialResolutions: ReadonlyMap<string, Bindi
 
     // from GlobalScope
     semantic: {
-      functions: new Map()
+      functions: new Map(),
+      types: new Map()
     }
   }
 
