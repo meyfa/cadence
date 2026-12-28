@@ -1421,6 +1421,34 @@ describe('compiler/checker/index.ts', async () => {
       ])
     })
 
+    it('should reject passing none to non-optional parameters', () => {
+      const source = [
+        'my_function = (a: number, b?: number) {',
+        '  & a',
+        '}',
+        '',
+        'foo = my_function(none, none)'
+      ].join('\n')
+
+      assertErrorMessages(source, [
+        'Expected type number for argument "a", got none'
+      ])
+    })
+
+    it('should reject omitting non-optional parameters', () => {
+      const source = [
+        'my_function = (a: none) {',
+        '  & a',
+        '}',
+        '',
+        'foo = my_function()'
+      ].join('\n')
+
+      assertErrorMessages(source, [
+        'Missing required argument "a"'
+      ])
+    })
+
     it('should reject unchecked access to optional parameters', () => {
       const source = [
         'my_function = (a: number, b?: number) {',
@@ -1430,7 +1458,7 @@ describe('compiler/checker/index.ts', async () => {
       ].join('\n')
 
       assertErrorMessages(source, [
-        'Identifier "b" is not definitely assigned'
+        'Incompatible operands for "+": number, (number | none)'
       ])
     })
 

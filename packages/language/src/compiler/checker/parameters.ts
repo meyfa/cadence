@@ -1,6 +1,8 @@
 import type { ast } from '@meyfa/cadence-ast'
+import { makeNoneType } from '../../type-system/factory.ts'
 import type { Schema, SchemaItem } from '../../type-system/schema.ts'
 import { makeSchema } from '../../type-system/schema.ts'
+import { computeTypeUnion } from '../../type-system/transforms.ts'
 import { CompileError } from '../error.ts'
 import type { Binding, Scope } from './scopes.ts'
 import { checkType } from './type-expressions.ts'
@@ -30,16 +32,21 @@ export function checkParameters (scope: Scope, expressions: readonly ast.Paramet
       continue
     }
 
+    const parameterType = parameter.optional
+      ? computeTypeUnion([parameterCheck.result, makeNoneType()])
+      : parameterCheck.result
+
     items.push({
       name: parameter.name.name,
-      type: parameterCheck.result,
+      type: parameterType,
       required: !parameter.optional
     })
 
     bindings.set(parameter.name.name, {
       name: parameter.name.name,
-      type: parameterCheck.result,
-      definite: !parameter.optional,
+      type: parameterType,
+      // omitted optional parameters have the definite value "none"
+      definite: true,
       range: parameter.name.range
     })
   }
