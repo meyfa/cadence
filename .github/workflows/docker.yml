@@ -1,4 +1,4 @@
-name: CI to Docker Hub
+name: Docker Publish
 
 # Prevent two instances of this workflow running at the same time
 concurrency: docker-publish
