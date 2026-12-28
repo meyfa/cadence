@@ -47,6 +47,29 @@ function appendAtomicType (types: AtomicType[], type: AtomicType): void {
 }
 
 /**
+ * Join two types A and B such that if A is a subtype of B, or vice-versa, the result is the
+ * common supertype (the least specific type that covers both); otherwise (A and B are distinct), the result
+ * is the union of A and B.
+ *
+ * Examples:
+ * - join(string, string) == string
+ * - join(string, number) == (string | number)
+ * - join({a: string, b: number}, {a: string}) == {a: string}
+ * - join({a: string, b: number}, {a: number}) == ({a: string, b: number} | {a: number})
+ */
+export function joinTypes (a: Type, b: Type): Type {
+  if (a.is(b)) {
+    return a
+  }
+
+  if (b.is(a)) {
+    return b
+  }
+
+  return computeTypeUnion([a, b])
+}
+
+/**
  * Combine two types A and B into a single type C such that C is assignable to both A and B,
  * or undefined if no such type exists.
  *

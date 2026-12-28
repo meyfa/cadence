@@ -45,7 +45,7 @@ describe('compiler/checker/emissions.ts', () => {
       })
     })
 
-    it('should error for incompatible types', () => {
+    it('should infer a union for incompatible types', () => {
       const target = new Map<SlotName, Emission>()
 
       const inferredSlot: Slot = {
@@ -73,23 +73,17 @@ describe('compiler/checker/emissions.ts', () => {
 
       addEmission(target, original)
       const errors = addEmission(target, incompatible)
+      assert.deepStrictEqual(errors, [])
 
-      assert.strictEqual(errors.length, 1)
-      assert.strictEqual(errors[0]?.message, 'Incompatible types for slot "inferred": number.hz, source')
-      assert.strictEqual(errors[0]?.range, incompatible.ranges[0])
-
-      // The emission should still be merged.
-      // This is to avoid errors about missing emissions for required slots when the type is incompatible.
-      assert.deepStrictEqual(target.get(inferredSlot.name), {
-        slot: inferredSlot,
-        type: undefined,
-        minimum: 2,
-        maximum: 2,
-        ranges: [...original.ranges, ...incompatible.ranges]
-      })
+      const emission = target.get(inferredSlot.name)
+      assert.strictEqual(emission?.slot, inferredSlot)
+      assert.strictEqual(emission.type?.format(), '(number.hz | source)')
+      assert.strictEqual(emission.minimum, 2)
+      assert.strictEqual(emission.maximum, 2)
+      assert.deepStrictEqual(emission.ranges, [...original.ranges, ...incompatible.ranges])
     })
 
-    it('should infer the shared member of compatible union emissions', () => {
+    it('should combine union emissions', () => {
       const target = new Map<SlotName, Emission>()
       const inferredSlot: Slot = {
         name: 'inferred' as SlotName,
@@ -119,7 +113,7 @@ describe('compiler/checker/emissions.ts', () => {
 
       assert.deepStrictEqual(first, [])
       assert.deepStrictEqual(second, [])
-      assert.strictEqual(target.get(inferredSlot.name)?.type?.format(), 'number.bpm')
+      assert.strictEqual(target.get(inferredSlot.name)?.type?.format(), '(number.bpm | number.hz | number.db)')
     })
   })
 

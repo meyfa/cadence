@@ -1,7 +1,6 @@
 import type { SourceRange } from '@meyfa/cadence-ast'
 import type { Brand } from '@meyfa/cadence-utility'
-import type { Result } from '../../result/result.ts'
-import { intersectTypes } from '../../type-system/transforms.ts'
+import { joinTypes } from '../../type-system/transforms.ts'
 import type { Type } from '../../type-system/types.ts'
 import { assert } from '../assert.ts'
 import { CompileError } from '../error.ts'
@@ -78,12 +77,7 @@ export function addEmission (target: MutableEmissions, emission: Emission): read
   let type: Type | undefined
 
   if (slot.type === 'infer') {
-    const intersection = intersectEmissionTypes(existing, emission)
-    if (intersection.complete) {
-      type = intersection.value
-    } else {
-      errors.push(intersection.error)
-    }
+    type = joinEmission(existing, emission)
   }
 
   const minimum = existing.minimum + emission.minimum
@@ -122,17 +116,10 @@ export function validateEmissions (emissions: Emissions, slots: Slots, range: So
   return errors
 }
 
-function intersectEmissionTypes (existing: Emission, emission: Emission): Result<Type | undefined, CompileError> {
+function joinEmission (existing: Emission, emission: Emission): Type | undefined {
   if (existing.type == null || emission.type == null) {
-    return { complete: true, value: existing.type ?? emission.type }
+    return existing.type ?? emission.type
   }
 
-  const intersection = intersectTypes(existing.type, emission.type)
-  if (intersection == null) {
-    const types = [existing.type.format(), emission.type.format()].join(', ')
-    const message = `Incompatible types for slot "${emission.slot.name}": ${types}`
-    return { complete: false, error: new CompileError(message, emission.ranges[0]) }
-  }
-
-  return { complete: true, value: intersection }
+  return joinTypes(existing.type, emission.type)
 }
