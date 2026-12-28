@@ -4,7 +4,7 @@ import { NumberFacet } from '../../src/type-system/base/number.ts'
 import { RecordFacet } from '../../src/type-system/base/record.ts'
 import { StringFacet } from '../../src/type-system/base/string.ts'
 import { makeFacetType, makeNoneType, makeUnionType } from '../../src/type-system/factory.ts'
-import { computeTypeUnion, getPossibleTypeAtoms, intersectTypes, mergeTypes } from '../../src/type-system/transforms.ts'
+import { computeTypeUnion, getPossibleTypeAtoms, intersectTypes, joinTypes, mergeTypes } from '../../src/type-system/transforms.ts'
 
 describe('type-system/transforms.ts', () => {
   describe('getTypeAtoms()', () => {
@@ -177,6 +177,64 @@ describe('type-system/transforms.ts', () => {
       assert.strictEqual(unionType.members[0], facetType1)
       assert.strictEqual(unionType.members[1], facetType2)
       assert.strictEqual(unionType.members[2], facetType3)
+    })
+  })
+
+  describe('joinTypes()', () => {
+    it('should return the first type for equivalent types', () => {
+      const stringType1 = StringFacet.type()
+      const stringType2 = makeFacetType(StringFacet)
+
+      assert.strictEqual(joinTypes(stringType1, stringType2), stringType1)
+    })
+
+    it('should return the more general type regardless of argument order', () => {
+      const stringType = StringFacet.type()
+      const stringAndNumberType = makeFacetType(StringFacet, NumberFacet.with('hz'))
+
+      assert.strictEqual(joinTypes(stringType, stringAndNumberType), stringType)
+      assert.strictEqual(joinTypes(stringAndNumberType, stringType), stringType)
+    })
+
+    it('should return the more general record type', () => {
+      const recordWithStringAndNumber = makeFacetType(RecordFacet.with({
+        a: StringFacet.type(),
+        b: NumberFacet.type()
+      }))
+      const recordWithString = makeFacetType(RecordFacet.with({
+        a: StringFacet.type()
+      }))
+
+      assert.strictEqual(joinTypes(recordWithStringAndNumber, recordWithString), recordWithString)
+    })
+
+    it('should return a union for distinct record types', () => {
+      const recordWithStringAndNumber = makeFacetType(RecordFacet.with({
+        a: StringFacet.type(),
+        b: NumberFacet.type()
+      }))
+      const recordWithNumber = makeFacetType(RecordFacet.with({
+        a: NumberFacet.type()
+      }))
+
+      const joined = joinTypes(recordWithStringAndNumber, recordWithNumber)
+
+      assert.strictEqual(joined.kind, 'UnionType')
+      assert.strictEqual(joined.members.length, 2)
+      assert.strictEqual(joined.members[0], recordWithStringAndNumber)
+      assert.strictEqual(joined.members[1], recordWithNumber)
+    })
+
+    it('should return a union for unrelated types', () => {
+      const stringType = StringFacet.type()
+      const numberType = NumberFacet.type()
+
+      const joined = joinTypes(stringType, numberType)
+
+      assert.strictEqual(joined.kind, 'UnionType')
+      assert.strictEqual(joined.members.length, 2)
+      assert.strictEqual(joined.members[0], stringType)
+      assert.strictEqual(joined.members[1], numberType)
     })
   })
 

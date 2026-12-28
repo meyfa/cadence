@@ -2,7 +2,7 @@ import type { ast, SourceRange } from '@meyfa/cadence-ast'
 import { setAll } from '@meyfa/cadence-utility'
 import { BooleanFacet } from '../../type-system/base/boolean.ts'
 import type { Capabilities } from '../../type-system/base/function.ts'
-import { intersectTypes } from '../../type-system/transforms.ts'
+import { joinTypes } from '../../type-system/transforms.ts'
 import type { Type } from '../../type-system/types.ts'
 import { CompileError } from '../error.ts'
 import { mergeCapabilities, noCapabilities } from './capabilities.ts'
@@ -269,7 +269,7 @@ function applyBranchEmissions (
 
     if (slot.type === 'infer') {
       const types = emissions.map((item) => item.type).filter((item) => item != null)
-      type = intersectManyTypes(types)
+      type = joinManyTypes(types)
 
       if (type == null) {
         const typeStrings = types.map((type) => type.format()).join(', ')
@@ -316,7 +316,7 @@ function applyBranchBindings (
     const definite = bindings.every((binding) => binding?.definite === true)
 
     const types = bindings.map((binding) => binding?.type).filter((type) => type != null)
-    const type = intersectManyTypes(types)
+    const type = joinManyTypes(types)
 
     const ranges = bindings.map((binding) => binding?.range).filter((range) => range != null)
     const range = ranges.length === 1 ? ranges[0] : undefined
@@ -336,6 +336,6 @@ function applyBranchBindings (
   return errors
 }
 
-function intersectManyTypes (types: readonly Type[]): Type | undefined {
-  return types.reduce((acc, type) => acc == null ? undefined : intersectTypes(acc, type), types.at(0))
+function joinManyTypes (types: readonly Type[]): Type | undefined {
+  return types.reduce((acc, type) => acc == null ? undefined : joinTypes(acc, type), types.at(0))
 }

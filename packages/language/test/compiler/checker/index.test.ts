@@ -633,6 +633,20 @@ describe('compiler/checker/index.ts', async () => {
       assertValid(source)
     })
 
+    it('should create a union return type for conditional branches', () => {
+      const source = [
+        'my_function = () {',
+        '  if true {',
+        '    & 42.bpm',
+        '  }, else {',
+        '    & 100.hz',
+        '  }',
+        '}'
+      ].join('\n')
+
+      assertValid(source)
+    })
+
     it('should intersect types of conditional function returns', () => {
       const source = [
         'my_function = () {',
@@ -1472,22 +1486,6 @@ describe('compiler/checker/index.ts', async () => {
         'Duplicate emission into slot "return" which accepts at most one value'
       ])
     })
-
-    it('should reject incompatible function return types in conditional branches', () => {
-      const source = [
-        'my_function = () {',
-        '  if true {',
-        '    & 42.bpm',
-        '  }, else {',
-        '    & 100.hz',
-        '  }',
-        '}'
-      ].join('\n')
-
-      assertErrorMessages(source, [
-        'Incompatible types for slot "return" in conditional branches: number.bpm, number.hz'
-      ])
-    })
   })
 
   describe('union types', () => {
@@ -1589,7 +1587,7 @@ describe('compiler/checker/index.ts', async () => {
       assert.strictEqual(result.result, undefined)
     })
 
-    it('should intersect union types assigned in conditional branches', () => {
+    it('should combine union types assigned in conditional branches', () => {
       const scope = createLocalScope(createGlobalScope(new Map([
         ['left', resolve('left', makeUnionType(
           NumberFacet.with('bpm').type(),
@@ -1621,7 +1619,7 @@ describe('compiler/checker/index.ts', async () => {
       const result = checkStatement(scope, statement, { context: 'test' })
 
       assert.deepStrictEqual(result.errors, [])
-      assert.strictEqual(scope.resolutions.get('result')?.type.format(), 'number.bpm')
+      assert.strictEqual(scope.resolutions.get('result')?.type.format(), '(number.bpm | number.hz | number.db)')
     })
 
     it('should reject curve points with incompatible possible units', () => {
