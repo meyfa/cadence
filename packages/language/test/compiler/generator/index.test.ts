@@ -253,6 +253,22 @@ describe('compiler/generator/index.ts', async () => {
     assert.strictEqual(result.track.parts[5].length, beats(6 * 15))
   })
 
+  it('should support explicit none for library functions', () => {
+    const source = [
+      'use "instruments" as *',
+      'synth = sample("synth.wav", none, none, 250.ms)'
+    ].join('\n')
+
+    const result = generateSource(source)
+
+    const [instrument] = result.instruments.values()
+    assert.strictEqual(instrument.voices.length, 1)
+
+    const voice = instrument.voices[0].invoke({ velocity: scalar(1), pitch: 'C5' }, DEFAULT_TEMPO)
+    assert.strictEqual(voice.source.type, 'sample')
+    assert.strictEqual(voice.source.length, seconds(0.25))
+  })
+
   it('should generate instrument routings for patterns', () => {
     const source = [
       'use "instruments" as *',

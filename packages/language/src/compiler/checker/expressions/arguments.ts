@@ -2,6 +2,7 @@ import type { ast, SourceRange } from '@meyfa/cadence-ast'
 import type { Capabilities } from '../../../type-system/base/function.ts'
 import type { Schema, SchemaItem } from '../../../type-system/schema.ts'
 import type { Type } from '../../../type-system/types.ts'
+import { isNoneType } from '../../../type-system/guards.ts'
 import { CompileError } from '../../error.ts'
 import { mergeCapabilities, noCapabilities } from '../capabilities.ts'
 import type { Scope } from '../scopes.ts'
@@ -66,7 +67,7 @@ export function checkArguments (
     capabilities = mergeCapabilities(capabilities, expressionCheck.capabilities)
 
     if (expressionCheck.result != null) {
-      if (!spec.type.is(expressionCheck.result)) {
+      if (!isArgumentTypeCompatible(spec, expressionCheck.result)) {
         errors.push(new CompileError(`Expected type ${spec.type.format()} for argument "${spec.name}", got ${expressionCheck.result.format()}`, arg.value.range))
       } else {
         types.set(spec.name, expressionCheck.result)
@@ -78,6 +79,10 @@ export function checkArguments (
   errors.push(...checkRequiredArguments(schema, seen, range))
 
   return { errors, capabilities, types, ranges }
+}
+
+function isArgumentTypeCompatible (spec: SchemaItem, type: Type): boolean {
+  return spec.type.is(type) || (!spec.required && isNoneType(type))
 }
 
 function checkRequiredArguments (schema: Schema, seen: ReadonlySet<string>, range: SourceRange): readonly CompileError[] {
