@@ -332,14 +332,8 @@
                   "children": [
                     {
                       "text": "number",
-                      "type": "CombinedType",
-                      "children": [
-                        {
-                          "text": "number",
-                          "type": "NamedType",
-                          "children": []
-                        }
-                      ]
+                      "type": "NamedType",
+                      "children": []
                     }
                   ]
                 },
@@ -364,14 +358,8 @@
                   "children": [
                     {
                       "text": "number",
-                      "type": "CombinedType",
-                      "children": [
-                        {
-                          "text": "number",
-                          "type": "NamedType",
-                          "children": []
-                        }
-                      ]
+                      "type": "NamedType",
+                      "children": []
                     }
                   ]
                 },
@@ -488,145 +476,187 @@
                   "type": "Type",
                   "children": [
                     {
-                      "text": "number + {name: string}",
-                      "type": "CombinedType",
+                      "text": "number + {name: string} | string + {name: string} | none",
+                      "type": "BinaryTypeExpression",
                       "children": [
                         {
-                          "text": "number",
-                          "type": "NamedType",
-                          "children": []
-                        },
-                        {
-                          "text": "+",
-                          "type": "+",
-                          "children": []
-                        },
-                        {
-                          "text": "{name: string}",
-                          "type": "RecordType",
+                          "text": "number + {name: string} | string + {name: string}",
+                          "type": "Type",
                           "children": [
                             {
-                              "text": "{",
-                              "type": "{",
-                              "children": []
-                            },
-                            {
-                              "text": "name",
-                              "type": "VariableDefinition",
-                              "children": []
-                            },
-                            {
-                              "text": ":",
-                              "type": ":",
-                              "children": []
-                            },
-                            {
-                              "text": "string",
-                              "type": "Type",
+                              "text": "number + {name: string} | string + {name: string}",
+                              "type": "BinaryTypeExpression",
                               "children": [
                                 {
-                                  "text": "string",
-                                  "type": "CombinedType",
+                                  "text": "number + {name: string}",
+                                  "type": "Type",
                                   "children": [
                                     {
-                                      "text": "string",
-                                      "type": "NamedType",
-                                      "children": []
+                                      "text": "number + {name: string}",
+                                      "type": "BinaryTypeExpression",
+                                      "children": [
+                                        {
+                                          "text": "number",
+                                          "type": "Type",
+                                          "children": [
+                                            {
+                                              "text": "number",
+                                              "type": "NamedType",
+                                              "children": []
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "text": "+",
+                                          "type": "+",
+                                          "children": []
+                                        },
+                                        {
+                                          "text": "{name: string}",
+                                          "type": "Type",
+                                          "children": [
+                                            {
+                                              "text": "{name: string}",
+                                              "type": "RecordType",
+                                              "children": [
+                                                {
+                                                  "text": "{",
+                                                  "type": "{",
+                                                  "children": []
+                                                },
+                                                {
+                                                  "text": "name",
+                                                  "type": "VariableDefinition",
+                                                  "children": []
+                                                },
+                                                {
+                                                  "text": ":",
+                                                  "type": ":",
+                                                  "children": []
+                                                },
+                                                {
+                                                  "text": "string",
+                                                  "type": "Type",
+                                                  "children": [
+                                                    {
+                                                      "text": "string",
+                                                      "type": "NamedType",
+                                                      "children": []
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "text": "}",
+                                                  "type": "}",
+                                                  "children": []
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": "|",
+                                  "type": "|",
+                                  "children": []
+                                },
+                                {
+                                  "text": "string + {name: string}",
+                                  "type": "Type",
+                                  "children": [
+                                    {
+                                      "text": "string + {name: string}",
+                                      "type": "BinaryTypeExpression",
+                                      "children": [
+                                        {
+                                          "text": "string",
+                                          "type": "Type",
+                                          "children": [
+                                            {
+                                              "text": "string",
+                                              "type": "NamedType",
+                                              "children": []
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "text": "+",
+                                          "type": "+",
+                                          "children": []
+                                        },
+                                        {
+                                          "text": "{name: string}",
+                                          "type": "Type",
+                                          "children": [
+                                            {
+                                              "text": "{name: string}",
+                                              "type": "RecordType",
+                                              "children": [
+                                                {
+                                                  "text": "{",
+                                                  "type": "{",
+                                                  "children": []
+                                                },
+                                                {
+                                                  "text": "name",
+                                                  "type": "VariableDefinition",
+                                                  "children": []
+                                                },
+                                                {
+                                                  "text": ":",
+                                                  "type": ":",
+                                                  "children": []
+                                                },
+                                                {
+                                                  "text": "string",
+                                                  "type": "Type",
+                                                  "children": [
+                                                    {
+                                                      "text": "string",
+                                                      "type": "NamedType",
+                                                      "children": []
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "text": "}",
+                                                  "type": "}",
+                                                  "children": []
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "text": "}",
-                              "type": "}",
-                              "children": []
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "text": "|",
-                      "type": "|",
-                      "children": []
-                    },
-                    {
-                      "text": "string + {name: string}",
-                      "type": "CombinedType",
-                      "children": [
-                        {
-                          "text": "string",
-                          "type": "NamedType",
-                          "children": []
                         },
                         {
-                          "text": "+",
-                          "type": "+",
+                          "text": "|",
+                          "type": "|",
                           "children": []
                         },
-                        {
-                          "text": "{name: string}",
-                          "type": "RecordType",
-                          "children": [
-                            {
-                              "text": "{",
-                              "type": "{",
-                              "children": []
-                            },
-                            {
-                              "text": "name",
-                              "type": "VariableDefinition",
-                              "children": []
-                            },
-                            {
-                              "text": ":",
-                              "type": ":",
-                              "children": []
-                            },
-                            {
-                              "text": "string",
-                              "type": "Type",
-                              "children": [
-                                {
-                                  "text": "string",
-                                  "type": "CombinedType",
-                                  "children": [
-                                    {
-                                      "text": "string",
-                                      "type": "NamedType",
-                                      "children": []
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "text": "}",
-                              "type": "}",
-                              "children": []
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "text": "|",
-                      "type": "|",
-                      "children": []
-                    },
-                    {
-                      "text": "none",
-                      "type": "CombinedType",
-                      "children": [
                         {
                           "text": "none",
-                          "type": "NamedType",
+                          "type": "Type",
                           "children": [
                             {
                               "text": "none",
-                              "type": "keyword",
-                              "children": []
+                              "type": "NamedType",
+                              "children": [
+                                {
+                                  "text": "none",
+                                  "type": "keyword",
+                                  "children": []
+                                }
+                              ]
                             }
                           ]
                         }
@@ -804,18 +834,12 @@
               "children": [
                 {
                   "text": "none",
-                  "type": "CombinedType",
+                  "type": "NamedType",
                   "children": [
                     {
                       "text": "none",
-                      "type": "NamedType",
-                      "children": [
-                        {
-                          "text": "none",
-                          "type": "keyword",
-                          "children": []
-                        }
-                      ]
+                      "type": "keyword",
+                      "children": []
                     }
                   ]
                 }
@@ -865,16 +889,22 @@
               "children": [
                 {
                   "text": "none + none",
-                  "type": "CombinedType",
+                  "type": "BinaryTypeExpression",
                   "children": [
                     {
                       "text": "none",
-                      "type": "NamedType",
+                      "type": "Type",
                       "children": [
                         {
                           "text": "none",
-                          "type": "keyword",
-                          "children": []
+                          "type": "NamedType",
+                          "children": [
+                            {
+                              "text": "none",
+                              "type": "keyword",
+                              "children": []
+                            }
+                          ]
                         }
                       ]
                     },
@@ -885,12 +915,18 @@
                     },
                     {
                       "text": "none",
-                      "type": "NamedType",
+                      "type": "Type",
                       "children": [
                         {
                           "text": "none",
-                          "type": "keyword",
-                          "children": []
+                          "type": "NamedType",
+                          "children": [
+                            {
+                              "text": "none",
+                              "type": "keyword",
+                              "children": []
+                            }
+                          ]
                         }
                       ]
                     }

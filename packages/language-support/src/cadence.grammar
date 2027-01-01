@@ -156,11 +156,12 @@ parameter {
 }
 
 Type {
-  CombinedType (!typeUnion "|" CombinedType)*
+  BinaryTypeExpression | atomicType
 }
 
-CombinedType {
-  atomicType (!typePlus "+" atomicType)*
+BinaryTypeExpression {
+  (Type !typePlus "+" Type) |
+  (Type !typeUnion "|" Type)
 }
 
 atomicType {
