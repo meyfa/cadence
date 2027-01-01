@@ -49,8 +49,7 @@ export interface NodeByType {
   FunctionType: FunctionType
   RecordType: RecordType
   RecordTypeProperty: RecordTypeProperty
-  CombinedType: CombinedType
-  UnionType: UnionType
+  BinaryTypeExpression: BinaryTypeExpression
 
   // Primitive Values
   None: None
@@ -237,7 +236,17 @@ export interface Parameter extends ASTNode {
 
 // Type Expressions
 
-export type Type = NamedType | FunctionType | RecordType | CombinedType | UnionType
+export const typeOperators = [
+  '+',
+  '|'
+] as const
+export type TypeOperator = typeof typeOperators[number]
+
+export const isTypeOperator = (value: string): value is TypeOperator => {
+  return typeOperators.includes(value as TypeOperator)
+}
+
+export type Type = NamedType | FunctionType | RecordType | BinaryTypeExpression
 
 export interface NamedType extends ASTNode {
   readonly type: 'NamedType'
@@ -263,14 +272,11 @@ export interface RecordTypeProperty extends ASTNode {
   readonly propertyType: Type
 }
 
-export interface CombinedType extends ASTNode {
-  readonly type: 'CombinedType'
-  readonly children: readonly Type[]
-}
-
-export interface UnionType extends ASTNode {
-  readonly type: 'UnionType'
-  readonly children: readonly Type[]
+export interface BinaryTypeExpression extends ASTNode {
+  readonly type: 'BinaryTypeExpression'
+  readonly operator: TypeOperator
+  readonly left: Type
+  readonly right: Type
 }
 
 // Primitive Values

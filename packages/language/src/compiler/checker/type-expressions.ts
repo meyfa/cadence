@@ -96,11 +96,8 @@ function checkTypes (scope: Scope, expression: ast.Type): CheckedTypes {
     case 'RecordType':
       return checkRecordType(scope, expression)
 
-    case 'CombinedType':
-      return checkCombinedType(scope, expression)
-
-    case 'UnionType':
-      return checkUnionType(scope, expression)
+    case 'BinaryTypeExpression':
+      return checkBinaryTypeExpression(scope, expression)
   }
 }
 
@@ -200,11 +197,21 @@ function checkRecordType (scope: Scope, expression: ast.RecordType): CheckedType
   return { errors, types }
 }
 
-function checkCombinedType (scope: Scope, expression: ast.CombinedType): CheckedTypes {
+function checkBinaryTypeExpression (scope: Scope, expression: ast.BinaryTypeExpression): CheckedTypes {
+  switch (expression.operator) {
+    case '+':
+      return checkCombinedType(scope, expression)
+
+    case '|':
+      return checkUnionType(scope, expression)
+  }
+}
+
+function checkCombinedType (scope: Scope, expression: ast.BinaryTypeExpression): CheckedTypes {
   const errors: CompileError[] = []
   const types: TypeWithRange[] = []
 
-  for (const child of expression.children) {
+  for (const child of [expression.left, expression.right]) {
     const childCheck = checkTypes(scope, child)
     errors.push(...childCheck.errors)
     types.push(...childCheck.types)
@@ -213,11 +220,11 @@ function checkCombinedType (scope: Scope, expression: ast.CombinedType): Checked
   return { errors, types }
 }
 
-function checkUnionType (scope: Scope, expression: ast.UnionType): CheckedTypes {
+function checkUnionType (scope: Scope, expression: ast.BinaryTypeExpression): CheckedTypes {
   const errors: CompileError[] = []
   const members: Type[] = []
 
-  for (const child of expression.children) {
+  for (const child of [expression.left, expression.right]) {
     const childCheck = checkType(scope, child)
     errors.push(...childCheck.errors)
     if (childCheck.result != null) {

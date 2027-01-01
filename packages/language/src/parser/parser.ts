@@ -333,29 +333,28 @@ const atomicType_: Parser<ast.Type> = p.choice<Token, unknown, ast.Type>(
   )
 )
 
-const combinedType_: Parser<ast.Type> = p.leftAssoc2(
-  atomicType_,
-  p.map(
-    literal('+'),
-    () => (left: ast.Type, right: ast.Type) => {
-      return ast.make('CombinedType', combineSourceRanges(left, right), {
-        children: [left, right]
-      })
+function makeBinaryTypeExpression (
+  operatorParser: Parser<Token>,
+  operandParser: Parser<ast.Type>
+): Parser<ast.Type> {
+  const mapOperator = p.map(operatorParser, (op) => (left: ast.Type, right: ast.Type) => {
+    const operator = op.text
+    if (!ast.isTypeOperator(operator)) {
+      throw new ParseError(`Unexpected operator: "${operator}"`, getSourceRange(op))
     }
-  ),
+    return ast.make('BinaryTypeExpression', combineSourceRanges(left, right), { operator, left, right })
+  })
+
+  return p.leftAssoc2(operandParser, mapOperator, operandParser)
+}
+
+const combinedType_ = makeBinaryTypeExpression(
+  literal('+'),
   atomicType_
 )
 
-const type_: Parser<ast.Type> = p.leftAssoc2(
-  combinedType_,
-  p.map(
-    literal('|'),
-    () => (left: ast.Type, right: ast.Type) => {
-      return ast.make('UnionType', combineSourceRanges(left, right), {
-        children: [left, right]
-      })
-    }
-  ),
+const type_ = makeBinaryTypeExpression(
+  literal('|'),
   combinedType_
 )
 

@@ -68,29 +68,28 @@
               "range": {"offset": 45, "length": 3, "line": 4, "column": 12, "filePath": "expressions-is.cadence"}
             },
             "right": {
-              "children": [
-                {
-                  "name": {
-                    "name": "none",
-                    "type": "Identifier",
-                    "range": {"offset": 52, "length": 4, "line": 4, "column": 19, "filePath": "expressions-is.cadence"}
-                  },
-                  "generics": [],
-                  "type": "NamedType",
+              "operator": "+",
+              "left": {
+                "name": {
+                  "name": "none",
+                  "type": "Identifier",
                   "range": {"offset": 52, "length": 4, "line": 4, "column": 19, "filePath": "expressions-is.cadence"}
                 },
-                {
-                  "name": {
-                    "name": "none",
-                    "type": "Identifier",
-                    "range": {"offset": 59, "length": 4, "line": 4, "column": 26, "filePath": "expressions-is.cadence"}
-                  },
-                  "generics": [],
-                  "type": "NamedType",
+                "generics": [],
+                "type": "NamedType",
+                "range": {"offset": 52, "length": 4, "line": 4, "column": 19, "filePath": "expressions-is.cadence"}
+              },
+              "right": {
+                "name": {
+                  "name": "none",
+                  "type": "Identifier",
                   "range": {"offset": 59, "length": 4, "line": 4, "column": 26, "filePath": "expressions-is.cadence"}
-                }
-              ],
-              "type": "CombinedType",
+                },
+                "generics": [],
+                "type": "NamedType",
+                "range": {"offset": 59, "length": 4, "line": 4, "column": 26, "filePath": "expressions-is.cadence"}
+              },
+              "type": "BinaryTypeExpression",
               "range": {"offset": 52, "length": 11, "line": 4, "column": 19, "filePath": "expressions-is.cadence"}
             },
             "type": "TypeCheckExpression",
@@ -116,44 +115,43 @@
               "range": {"offset": 76, "length": 3, "line": 5, "column": 13, "filePath": "expressions-is.cadence"}
             },
             "right": {
-              "children": [
-                {
-                  "name": {
-                    "name": "instrument",
-                    "type": "Identifier",
-                    "range": {"offset": 83, "length": 10, "line": 5, "column": 20, "filePath": "expressions-is.cadence"}
-                  },
-                  "generics": [],
-                  "type": "NamedType",
+              "operator": "+",
+              "left": {
+                "name": {
+                  "name": "instrument",
+                  "type": "Identifier",
                   "range": {"offset": 83, "length": 10, "line": 5, "column": 20, "filePath": "expressions-is.cadence"}
                 },
-                {
-                  "properties": [
-                    {
+                "generics": [],
+                "type": "NamedType",
+                "range": {"offset": 83, "length": 10, "line": 5, "column": 20, "filePath": "expressions-is.cadence"}
+              },
+              "right": {
+                "properties": [
+                  {
+                    "name": {
+                      "name": "name",
+                      "type": "Identifier",
+                      "range": {"offset": 97, "length": 4, "line": 5, "column": 34, "filePath": "expressions-is.cadence"}
+                    },
+                    "propertyType": {
                       "name": {
-                        "name": "name",
+                        "name": "string",
                         "type": "Identifier",
-                        "range": {"offset": 97, "length": 4, "line": 5, "column": 34, "filePath": "expressions-is.cadence"}
-                      },
-                      "propertyType": {
-                        "name": {
-                          "name": "string",
-                          "type": "Identifier",
-                          "range": {"offset": 103, "length": 6, "line": 5, "column": 40, "filePath": "expressions-is.cadence"}
-                        },
-                        "generics": [],
-                        "type": "NamedType",
                         "range": {"offset": 103, "length": 6, "line": 5, "column": 40, "filePath": "expressions-is.cadence"}
                       },
-                      "type": "RecordTypeProperty",
-                      "range": {"offset": 97, "length": 12, "line": 5, "column": 34, "filePath": "expressions-is.cadence"}
-                    }
-                  ],
-                  "type": "RecordType",
-                  "range": {"offset": 96, "length": 14, "line": 5, "column": 33, "filePath": "expressions-is.cadence"}
-                }
-              ],
-              "type": "CombinedType",
+                      "generics": [],
+                      "type": "NamedType",
+                      "range": {"offset": 103, "length": 6, "line": 5, "column": 40, "filePath": "expressions-is.cadence"}
+                    },
+                    "type": "RecordTypeProperty",
+                    "range": {"offset": 97, "length": 12, "line": 5, "column": 34, "filePath": "expressions-is.cadence"}
+                  }
+                ],
+                "type": "RecordType",
+                "range": {"offset": 96, "length": 14, "line": 5, "column": 33, "filePath": "expressions-is.cadence"}
+              },
+              "type": "BinaryTypeExpression",
               "range": {"offset": 83, "length": 27, "line": 5, "column": 20, "filePath": "expressions-is.cadence"}
             },
             "type": "TypeCheckExpression",
