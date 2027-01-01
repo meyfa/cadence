@@ -22,6 +22,17 @@
     {"name": "word", "text": "string"},
     {"name": ")", "text": ")"},
     {"name": "{", "text": "{"},
+    {"name": "}", "text": "}"},
+    {"name": "word", "text": "take_optional_string"},
+    {"name": "=", "text": "="},
+    {"name": "(", "text": "("},
+    {"name": "word", "text": "x"},
+    {"name": ":", "text": ":"},
+    {"name": "word", "text": "string"},
+    {"name": "|", "text": "|"},
+    {"name": "word", "text": "none"},
+    {"name": ")", "text": ")"},
+    {"name": "{", "text": "{"},
     {"name": "}", "text": "}"}
   ]
 }

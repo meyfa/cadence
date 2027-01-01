@@ -50,6 +50,7 @@ export interface NodeByType {
   RecordType: RecordType
   RecordTypeProperty: RecordTypeProperty
   CombinedType: CombinedType
+  UnionType: UnionType
 
   // Primitive Values
   None: None
@@ -236,7 +237,7 @@ export interface Parameter extends ASTNode {
 
 // Type Expressions
 
-export type Type = NamedType | FunctionType | RecordType | CombinedType
+export type Type = NamedType | FunctionType | RecordType | CombinedType | UnionType
 
 export interface NamedType extends ASTNode {
   readonly type: 'NamedType'
@@ -264,6 +265,11 @@ export interface RecordTypeProperty extends ASTNode {
 
 export interface CombinedType extends ASTNode {
   readonly type: 'CombinedType'
+  readonly children: readonly Type[]
+}
+
+export interface UnionType extends ASTNode {
+  readonly type: 'UnionType'
   readonly children: readonly Type[]
 }
 

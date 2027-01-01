@@ -333,7 +333,7 @@ const atomicType_: Parser<ast.Type> = p.choice<Token, unknown, ast.Type>(
   )
 )
 
-const type_: Parser<ast.Type> = p.leftAssoc2(
+const combinedType_: Parser<ast.Type> = p.leftAssoc2(
   atomicType_,
   p.map(
     literal('+'),
@@ -344,6 +344,19 @@ const type_: Parser<ast.Type> = p.leftAssoc2(
     }
   ),
   atomicType_
+)
+
+const type_: Parser<ast.Type> = p.leftAssoc2(
+  combinedType_,
+  p.map(
+    literal('|'),
+    () => (left: ast.Type, right: ast.Type) => {
+      return ast.make('UnionType', combineSourceRanges(left, right), {
+        children: [left, right]
+      })
+    }
+  ),
+  combinedType_
 )
 
 const parameter_: Parser<ast.Parameter> = p.abc(
@@ -755,10 +768,7 @@ const program_: Parser<ast.Program> = p.abc(
   p.many(expectStatement_),
   p.end,
   (imports, children) => {
-    return ast.make('Program', combineSourceRanges(...imports, ...children), {
-      imports,
-      children
-    })
+    return ast.make('Program', combineSourceRanges(...imports, ...children), { imports, children })
   }
 )
 

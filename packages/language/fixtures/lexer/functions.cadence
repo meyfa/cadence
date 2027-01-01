@@ -1,1 +1,2 @@
 apply = (fn: (a: number): number !may_block, param?: string) {}
+take_optional_string = (x: string | none) {}

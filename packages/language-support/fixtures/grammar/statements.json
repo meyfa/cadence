@@ -1,5 +1,5 @@
 {
-  "text": "world = \"World\"\n\nmy_record = {\n  @foo = \"Hello, {world}!\"\n}\n\nif my_record.foo == \"Hello, World!\" {\n  ok = true\n}, else {\n  ok = false\n}\n\nfn = (x: number, y: number) {\n  & x * y\n}\n\nz = fn(16, 8)\n\nempty = none\nempty_is_none = empty is none\nempty_is_none2 = empty is none + none\n",
+  "text": "world = \"World\"\n\nmy_record = {\n  @foo = \"Hello, {world}!\"\n}\n\nif my_record.foo == \"Hello, World!\" {\n  ok = true\n}, else {\n  ok = false\n}\n\nfn = (x: number, y: number) {\n  & x * y\n}\n\ncompound_types = (x: number + {name: string} | string + {name: string} | none) {}\n\nz = fn(16, 8)\n\nempty = none\nempty_is_none = empty is none\nempty_is_none2 = empty is none + none\n",
   "type": "Program",
   "children": [
     {
@@ -332,8 +332,14 @@
                   "children": [
                     {
                       "text": "number",
-                      "type": "NamedType",
-                      "children": []
+                      "type": "CombinedType",
+                      "children": [
+                        {
+                          "text": "number",
+                          "type": "NamedType",
+                          "children": []
+                        }
+                      ]
                     }
                   ]
                 },
@@ -358,8 +364,14 @@
                   "children": [
                     {
                       "text": "number",
-                      "type": "NamedType",
-                      "children": []
+                      "type": "CombinedType",
+                      "children": [
+                        {
+                          "text": "number",
+                          "type": "NamedType",
+                          "children": []
+                        }
+                      ]
                     }
                   ]
                 },
@@ -420,6 +432,221 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "text": "}",
+                      "type": "}",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "compound_types = (x: number + {name: string} | string + {name: string} | none) {}",
+      "type": "Assignment",
+      "children": [
+        {
+          "text": "compound_types",
+          "type": "VariableDefinition",
+          "children": []
+        },
+        {
+          "text": "=",
+          "type": "=",
+          "children": []
+        },
+        {
+          "text": "(x: number + {name: string} | string + {name: string} | none) {}",
+          "type": "AccessOrCall",
+          "children": [
+            {
+              "text": "(x: number + {name: string} | string + {name: string} | none) {}",
+              "type": "Function",
+              "children": [
+                {
+                  "text": "(",
+                  "type": "(",
+                  "children": []
+                },
+                {
+                  "text": "x",
+                  "type": "VariableDefinition",
+                  "children": []
+                },
+                {
+                  "text": ":",
+                  "type": ":",
+                  "children": []
+                },
+                {
+                  "text": "number + {name: string} | string + {name: string} | none",
+                  "type": "Type",
+                  "children": [
+                    {
+                      "text": "number + {name: string}",
+                      "type": "CombinedType",
+                      "children": [
+                        {
+                          "text": "number",
+                          "type": "NamedType",
+                          "children": []
+                        },
+                        {
+                          "text": "+",
+                          "type": "+",
+                          "children": []
+                        },
+                        {
+                          "text": "{name: string}",
+                          "type": "RecordType",
+                          "children": [
+                            {
+                              "text": "{",
+                              "type": "{",
+                              "children": []
+                            },
+                            {
+                              "text": "name",
+                              "type": "VariableDefinition",
+                              "children": []
+                            },
+                            {
+                              "text": ":",
+                              "type": ":",
+                              "children": []
+                            },
+                            {
+                              "text": "string",
+                              "type": "Type",
+                              "children": [
+                                {
+                                  "text": "string",
+                                  "type": "CombinedType",
+                                  "children": [
+                                    {
+                                      "text": "string",
+                                      "type": "NamedType",
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "text": "}",
+                              "type": "}",
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "|",
+                      "type": "|",
+                      "children": []
+                    },
+                    {
+                      "text": "string + {name: string}",
+                      "type": "CombinedType",
+                      "children": [
+                        {
+                          "text": "string",
+                          "type": "NamedType",
+                          "children": []
+                        },
+                        {
+                          "text": "+",
+                          "type": "+",
+                          "children": []
+                        },
+                        {
+                          "text": "{name: string}",
+                          "type": "RecordType",
+                          "children": [
+                            {
+                              "text": "{",
+                              "type": "{",
+                              "children": []
+                            },
+                            {
+                              "text": "name",
+                              "type": "VariableDefinition",
+                              "children": []
+                            },
+                            {
+                              "text": ":",
+                              "type": ":",
+                              "children": []
+                            },
+                            {
+                              "text": "string",
+                              "type": "Type",
+                              "children": [
+                                {
+                                  "text": "string",
+                                  "type": "CombinedType",
+                                  "children": [
+                                    {
+                                      "text": "string",
+                                      "type": "NamedType",
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "text": "}",
+                              "type": "}",
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "|",
+                      "type": "|",
+                      "children": []
+                    },
+                    {
+                      "text": "none",
+                      "type": "CombinedType",
+                      "children": [
+                        {
+                          "text": "none",
+                          "type": "NamedType",
+                          "children": [
+                            {
+                              "text": "none",
+                              "type": "keyword",
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "text": ")",
+                  "type": ")",
+                  "children": []
+                },
+                {
+                  "text": "{}",
+                  "type": "FunctionBody",
+                  "children": [
+                    {
+                      "text": "{",
+                      "type": "{",
+                      "children": []
                     },
                     {
                       "text": "}",
@@ -577,12 +804,18 @@
               "children": [
                 {
                   "text": "none",
-                  "type": "NamedType",
+                  "type": "CombinedType",
                   "children": [
                     {
                       "text": "none",
-                      "type": "keyword",
-                      "children": []
+                      "type": "NamedType",
+                      "children": [
+                        {
+                          "text": "none",
+                          "type": "keyword",
+                          "children": []
+                        }
+                      ]
                     }
                   ]
                 }
@@ -631,29 +864,35 @@
               "type": "Type",
               "children": [
                 {
-                  "text": "none",
-                  "type": "NamedType",
+                  "text": "none + none",
+                  "type": "CombinedType",
                   "children": [
                     {
                       "text": "none",
-                      "type": "keyword",
+                      "type": "NamedType",
+                      "children": [
+                        {
+                          "text": "none",
+                          "type": "keyword",
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "text": "+",
+                      "type": "+",
                       "children": []
-                    }
-                  ]
-                },
-                {
-                  "text": "+",
-                  "type": "+",
-                  "children": []
-                },
-                {
-                  "text": "none",
-                  "type": "NamedType",
-                  "children": [
+                    },
                     {
                       "text": "none",
-                      "type": "keyword",
-                      "children": []
+                      "type": "NamedType",
+                      "children": [
+                        {
+                          "text": "none",
+                          "type": "keyword",
+                          "children": []
+                        }
+                      ]
                     }
                   ]
                 }

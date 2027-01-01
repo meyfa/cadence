@@ -38,6 +38,8 @@
   ">="
   "<="
 
+  "|"
+
   @precedence { Comment, "/" }
 }
 
@@ -65,6 +67,7 @@ Unit[@dynamicPrecedence=1] {
   unaryNot @right,
   multiply @left,
   typePlus @left,
+  typeUnion @left,
   plus @left,
   comparison @left,
   conjunction @left,
@@ -153,6 +156,10 @@ parameter {
 }
 
 Type {
+  CombinedType (!typeUnion "|" CombinedType)*
+}
+
+CombinedType {
   atomicType (!typePlus "+" atomicType)*
 }
 

@@ -1,3 +1,5 @@
 foo = (x: number.db + (format: string): string, fmt?: string) {}
 bar = (y: ((number.db) + (format: string): (string + string))) {}
 baz = (z: (): instrument !hello !world + {foo: number, bar: string}) {}
+
+compound = (x: instrument + {name: string} | bus + {name: string} | none) {}

@@ -323,9 +323,143 @@
         ],
         "type": "SimpleStatement",
         "range": {"offset": 131, "length": 71, "line": 3, "column": 1, "filePath": "type-expressions-complex.cadence"}
+      },
+      {
+        "emit": false,
+        "expose": false,
+        "name": {
+          "name": "compound",
+          "type": "Identifier",
+          "range": {"offset": 204, "length": 8, "line": 5, "column": 1, "filePath": "type-expressions-complex.cadence"}
+        },
+        "values": [
+          {
+            "parameters": [
+              {
+                "name": {
+                  "name": "x",
+                  "type": "Identifier",
+                  "range": {"offset": 216, "length": 1, "line": 5, "column": 13, "filePath": "type-expressions-complex.cadence"}
+                },
+                "parameterType": {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "name": {
+                                "name": "instrument",
+                                "type": "Identifier",
+                                "range": {"offset": 219, "length": 10, "line": 5, "column": 16, "filePath": "type-expressions-complex.cadence"}
+                              },
+                              "generics": [],
+                              "type": "NamedType",
+                              "range": {"offset": 219, "length": 10, "line": 5, "column": 16, "filePath": "type-expressions-complex.cadence"}
+                            },
+                            {
+                              "properties": [
+                                {
+                                  "name": {
+                                    "name": "name",
+                                    "type": "Identifier",
+                                    "range": {"offset": 233, "length": 4, "line": 5, "column": 30, "filePath": "type-expressions-complex.cadence"}
+                                  },
+                                  "propertyType": {
+                                    "name": {
+                                      "name": "string",
+                                      "type": "Identifier",
+                                      "range": {"offset": 239, "length": 6, "line": 5, "column": 36, "filePath": "type-expressions-complex.cadence"}
+                                    },
+                                    "generics": [],
+                                    "type": "NamedType",
+                                    "range": {"offset": 239, "length": 6, "line": 5, "column": 36, "filePath": "type-expressions-complex.cadence"}
+                                  },
+                                  "type": "RecordTypeProperty",
+                                  "range": {"offset": 233, "length": 12, "line": 5, "column": 30, "filePath": "type-expressions-complex.cadence"}
+                                }
+                              ],
+                              "type": "RecordType",
+                              "range": {"offset": 232, "length": 14, "line": 5, "column": 29, "filePath": "type-expressions-complex.cadence"}
+                            }
+                          ],
+                          "type": "CombinedType",
+                          "range": {"offset": 219, "length": 27, "line": 5, "column": 16, "filePath": "type-expressions-complex.cadence"}
+                        },
+                        {
+                          "children": [
+                            {
+                              "name": {
+                                "name": "bus",
+                                "type": "Identifier",
+                                "range": {"offset": 249, "length": 3, "line": 5, "column": 46, "filePath": "type-expressions-complex.cadence"}
+                              },
+                              "generics": [],
+                              "type": "NamedType",
+                              "range": {"offset": 249, "length": 3, "line": 5, "column": 46, "filePath": "type-expressions-complex.cadence"}
+                            },
+                            {
+                              "properties": [
+                                {
+                                  "name": {
+                                    "name": "name",
+                                    "type": "Identifier",
+                                    "range": {"offset": 256, "length": 4, "line": 5, "column": 53, "filePath": "type-expressions-complex.cadence"}
+                                  },
+                                  "propertyType": {
+                                    "name": {
+                                      "name": "string",
+                                      "type": "Identifier",
+                                      "range": {"offset": 262, "length": 6, "line": 5, "column": 59, "filePath": "type-expressions-complex.cadence"}
+                                    },
+                                    "generics": [],
+                                    "type": "NamedType",
+                                    "range": {"offset": 262, "length": 6, "line": 5, "column": 59, "filePath": "type-expressions-complex.cadence"}
+                                  },
+                                  "type": "RecordTypeProperty",
+                                  "range": {"offset": 256, "length": 12, "line": 5, "column": 53, "filePath": "type-expressions-complex.cadence"}
+                                }
+                              ],
+                              "type": "RecordType",
+                              "range": {"offset": 255, "length": 14, "line": 5, "column": 52, "filePath": "type-expressions-complex.cadence"}
+                            }
+                          ],
+                          "type": "CombinedType",
+                          "range": {"offset": 249, "length": 20, "line": 5, "column": 46, "filePath": "type-expressions-complex.cadence"}
+                        }
+                      ],
+                      "type": "UnionType",
+                      "range": {"offset": 219, "length": 50, "line": 5, "column": 16, "filePath": "type-expressions-complex.cadence"}
+                    },
+                    {
+                      "name": {
+                        "name": "none",
+                        "type": "Identifier",
+                        "range": {"offset": 272, "length": 4, "line": 5, "column": 69, "filePath": "type-expressions-complex.cadence"}
+                      },
+                      "generics": [],
+                      "type": "NamedType",
+                      "range": {"offset": 272, "length": 4, "line": 5, "column": 69, "filePath": "type-expressions-complex.cadence"}
+                    }
+                  ],
+                  "type": "UnionType",
+                  "range": {"offset": 219, "length": 57, "line": 5, "column": 16, "filePath": "type-expressions-complex.cadence"}
+                },
+                "optional": false,
+                "type": "Parameter",
+                "range": {"offset": 216, "length": 60, "line": 5, "column": 13, "filePath": "type-expressions-complex.cadence"}
+              }
+            ],
+            "children": [],
+            "type": "Function",
+            "range": {"offset": 215, "length": 65, "line": 5, "column": 12, "filePath": "type-expressions-complex.cadence"}
+          }
+        ],
+        "type": "SimpleStatement",
+        "range": {"offset": 204, "length": 76, "line": 5, "column": 1, "filePath": "type-expressions-complex.cadence"}
       }
     ],
     "type": "Program",
-    "range": {"offset": 0, "length": 202, "line": 1, "column": 1, "filePath": "type-expressions-complex.cadence"}
+    "range": {"offset": 0, "length": 280, "line": 1, "column": 1, "filePath": "type-expressions-complex.cadence"}
   }
 }
