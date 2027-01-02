@@ -5,6 +5,7 @@ import { makeNoneType } from '../../type-system/factory.ts'
 import { computeTypeUnion, getPossibleTypeAtoms } from '../../type-system/transforms.ts'
 import type { AtomicType, Type } from '../../type-system/types.ts'
 import { CompileError } from '../error.ts'
+import { checkCapabilities } from './capabilities.ts'
 import { checkParameters } from './parameters.ts'
 import type { Scope } from './scopes.ts'
 import { getFacet } from './type-facets.ts'
@@ -136,32 +137,17 @@ function checkFunctionType (scope: Scope, expression: ast.FunctionType): Checked
   const returnTypeCheck = checkType(scope, expression.returnType)
   errors.push(...returnTypeCheck.errors)
 
-  const capabilityAnnotations = new Set<string>()
+  const capabilityCheck = checkCapabilities(expression.capabilities)
+  errors.push(...capabilityCheck.errors)
 
-  for (const capability of expression.capabilities) {
-    if (capability.name !== 'may_block') {
-      errors.push(new CompileError(`Unknown capability "${capability.name}"`, capability.range))
-      continue
-    }
-
-    if (capabilityAnnotations.has(capability.name)) {
-      errors.push(new CompileError(`Duplicate capability "${capability.name}"`, capability.range))
-      continue
-    }
-
-    capabilityAnnotations.add(capability.name)
-  }
-
-  if (parameterCheck.errors.length > 0 || returnTypeCheck.result == null) {
+  if (parameterCheck.errors.length > 0 || returnTypeCheck.result == null || capabilityCheck.result == null) {
     return { errors, types }
   }
 
   const facet = FunctionFacet.with({
     parameters: parameterCheck.schema,
     returnType: returnTypeCheck.result,
-    capabilities: {
-      mayBlock: capabilityAnnotations.has('may_block')
-    }
+    capabilities: capabilityCheck.result
   })
 
   types.push({ type: facet.type(), range: expression.range })
