@@ -1,0 +1,25 @@
+id = (x: string | number) { & x }
+
+accept_string = (x: string) { & x }
+accept_number = (x: number) { & x }
+
+x = id("hello")
+
+// second case should be "else", since the check is always true there
+if x is string {
+  y = accept_string(x)
+}, x is number {
+  y = accept_number(x)
+}
+
+// second case is unreachable
+if x is string | number {
+  z = id(x)
+}, x is number {
+}
+
+// else is unreachable
+if x is string | number {
+  zz = id(x)
+}, else {
+}

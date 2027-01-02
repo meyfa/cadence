@@ -1,0 +1,26 @@
+id = (x: string | number | none) { & x }
+
+accept_string = (x: string) { & x }
+accept_number = (x: number) { & x }
+accept_none = (x: none) { & x }
+
+x = id("hello")
+
+// individual cases
+if x is string {
+  y = accept_string(x)
+}, x is number {
+  y = accept_number(x)
+}, else {
+  y = accept_none(x)
+}
+
+if x is string {
+  z = accept_string(x)
+}, x is string | number {
+  // narrowed to "number", not "string | number",
+  // since it was already narrowed to "not string" via the first case
+  z = accept_number(x)
+}, else {
+  z = accept_none(x)
+}

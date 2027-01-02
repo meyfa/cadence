@@ -1,0 +1,37 @@
+[
+  {
+    "name": "CompileError",
+    "message": "Expected type string for argument \"x\", got (string | number)",
+    "range": {"offset": 205, "length": 1, "line": 9, "column": 47, "filePath": "expressions/logical-narrowing.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Expected type number for argument \"x\", got (string | number)",
+    "range": {"offset": 254, "length": 1, "line": 10, "column": 47, "filePath": "expressions/logical-narrowing.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Expected type number for argument \"x\", got (string | number)",
+    "range": {"offset": 343, "length": 1, "line": 13, "column": 45, "filePath": "expressions/logical-narrowing.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Expected type string for argument \"x\", got (string | number)",
+    "range": {"offset": 390, "length": 1, "line": 14, "column": 45, "filePath": "expressions/logical-narrowing.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Expected type number for argument \"x\", got (string | number)",
+    "range": {"offset": 456, "length": 1, "line": 17, "column": 50, "filePath": "expressions/logical-narrowing.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Expected type string for argument \"x\", got (string | number)",
+    "range": {"offset": 508, "length": 1, "line": 18, "column": 50, "filePath": "expressions/logical-narrowing.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Expected type string for argument \"x\", got (string | number | none)",
+    "range": {"offset": 662, "length": 1, "line": 23, "column": 66, "filePath": "expressions/logical-narrowing.cadence"}
+  }
+]
