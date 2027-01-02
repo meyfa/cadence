@@ -1,0 +1,32 @@
+[
+  {
+    "name": "CompileError",
+    "message": "Expected type string for argument \"x\", got (string | number | none)",
+    "range": {"offset": 221, "length": 1, "line": 11, "column": 21, "filePath": "if-statements/narrowing.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Expected type number for argument \"x\", got (string | number | none)",
+    "range": {"offset": 261, "length": 1, "line": 13, "column": 21, "filePath": "if-statements/narrowing.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Expected type none for argument \"x\", got (string | number | none)",
+    "range": {"offset": 292, "length": 1, "line": 15, "column": 19, "filePath": "if-statements/narrowing.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Expected type string for argument \"x\", got (string | number | none)",
+    "range": {"offset": 335, "length": 1, "line": 19, "column": 21, "filePath": "if-statements/narrowing.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Expected type number for argument \"x\", got (string | number | none)",
+    "range": {"offset": 504, "length": 1, "line": 23, "column": 21, "filePath": "if-statements/narrowing.cadence"}
+  },
+  {
+    "name": "CompileError",
+    "message": "Expected type none for argument \"x\", got (string | number | none)",
+    "range": {"offset": 535, "length": 1, "line": 25, "column": 19, "filePath": "if-statements/narrowing.cadence"}
+  }
+]

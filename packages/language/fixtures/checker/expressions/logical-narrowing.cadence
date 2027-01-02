@@ -1,0 +1,23 @@
+id = (x: string | number) { & x }
+
+accept_string = (x: string) { & true }
+accept_number = (x: number) { & true }
+
+x = id("hello")
+
+// union narrowed via "and"
+is_string_and = x is string and accept_string(x)
+is_number_and = x is number and accept_number(x)
+
+// union narrowed to complement via "or"
+is_string_or = x is string or accept_number(x)
+is_number_or = x is number or accept_string(x)
+
+// inversion
+not_string = not (x is string) and accept_number(x)
+not_number = not (x is number) and accept_string(x)
+
+// chaining
+id_or_none = (x: string | number | none) { & x }
+y = id_or_none("hello")
+chained = y is string | number and y is string and accept_string(y)
