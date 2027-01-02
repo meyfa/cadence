@@ -6,6 +6,27 @@ import type { Keyword } from './keywords.ts'
 
 export type Parser<TValue> = p.Parser<Token, unknown, TValue>
 
+export function parser<TValue> (factory: () => Parser<TValue>): Parser<TValue> {
+  // If the parser has no recursive references, return it directly.
+  // Otherwise (if direct construction fails), construct it lazily.
+  try {
+    return factory()
+  } catch {
+    return lazy(factory)
+  }
+}
+
+function lazy<TValue> (factory: () => Parser<TValue>): Parser<TValue> {
+  let parser: Parser<TValue> | undefined
+
+  const lazyParser: () => Parser<TValue> = () => {
+    parser ??= factory()
+    return parser
+  }
+
+  return p.recursive(lazyParser)
+}
+
 /**
  * A parser that expects the given parser to succeed, or else throws a `ParseError`
  * with a message including the given expected description. Both end-of-input and
