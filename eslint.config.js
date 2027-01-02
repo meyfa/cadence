@@ -213,7 +213,7 @@ export default defineConfig([
       'max-depth': ['error', { max: 3 }],
       'max-params': ['error', { max: 6 }],
 
-      'max-lines': ['error', { max: 800 }],
+      'max-lines': ['error', { max: 500 }],
       'max-lines-per-function': ['error', { max: 100, skipBlankLines: true, skipComments: true }],
 
       'react/no-typos': ['error'],
